@@ -42,7 +42,8 @@ aside a[aria-current=page]{background:var(--y);color:#111}
 aside .foot{margin-top:auto;font-size:12px;color:#7d8189;padding:0 12px}
 aside .badge{margin-left:auto;background:#2a2c31;color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}
 aside a[aria-current=page] .badge{background:#111;color:var(--y)}
-@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px}aside .lg{height:22px;margin:0 4px}aside nav{display:flex;overflow-x:auto;gap:2px}aside a{flex:none;padding:8px 10px;font-size:13.5px}aside a svg{display:none}aside .foot{display:none}}
+#mAcct{display:none}
+@media(max-width:900px){.app{grid-template-columns:minmax(0,1fr)}aside{position:sticky;top:0;z-index:30;height:auto;flex-direction:row;align-items:center;padding:8px 10px;gap:8px}aside .lg{height:22px;width:auto;flex:none;margin:0 4px}aside nav{display:flex;overflow-x:auto;gap:2px;flex:1;min-width:0}aside a{flex:none;padding:8px 10px;font-size:13.5px}aside a svg{display:none}aside .foot{display:none}#mAcct{display:inline-flex;flex:none}}
 .topbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:20px 28px 0;max-width:1320px;margin:auto}
 .topbar h1{font-size:clamp(26px,3vw,34px);font-weight:800}
 .topbar .sp{flex:1}
@@ -115,6 +116,7 @@ tbody tr:hover{background:var(--soft)}
     <a href="#money" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>Billing &amp; cash</a>
     <a href="#plan" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>2027 plan</a>
   </nav>
+  <button type="button" class="btn sm" id="mAcct" aria-label="Account and sign out" style="background:#1d1f23;color:#fff;border-color:#2a2c31">Account</button>
   <div class="foot"><span id="who"></span><br><span id="roleLbl"></span><br><button type="button" class="btn sm" id="chgPw" style="margin-top:8px;background:#1d1f23;color:#fff;border-color:#2a2c31">Change password</button> <button type="button" class="btn sm" id="signOut" style="margin-top:8px;background:#1d1f23;color:#fff;border-color:#2a2c31">Sign out</button></div>
 </aside>
 <div>
@@ -904,7 +906,8 @@ document.addEventListener('click',async e=>{const s=e.target.closest('[data-dste
   if(u)openDriverUpload(u.dataset.daddrc);
   if(i){const id=i.dataset.dissue;modal={kind:'diss'};$('#dform').innerHTML=`<h2>Report an issue</h2><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">What happened?<textarea id="diNote" rows="3" placeholder="e.g. flat tire on SLEX, 1 hour delay"></textarea></label><div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="diSave">Send to dispatch</button></div>`;
     $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();$('#diSave').onclick=async()=>{const n=$('#diNote').value.trim();if(!n)return toast('Describe the issue');$('#dlg').close();await driverStep(id,'Issue',n);};$('#dlg').showModal();}});
-$('#dAcct').onclick=()=>{modal={kind:'acct'};$('#dform').innerHTML=`<h2>Account</h2><p>${esc(user.email)}</p><div class="dacts"><button type="button" class="btn" id="daPw">Change password</button><span class="sp"></span><button type="button" class="btn" id="fcancel">Close</button><button type="button" class="btn y" id="daOut">Sign out</button></div>`;
+$('#mAcct').onclick=()=>$('#dAcct').onclick();
+$('#dAcct').onclick=()=>{modal={kind:'acct'};$('#dform').innerHTML=`<h2>Account</h2><p>${esc(user.email)}${role!=='driver'&&$('#roleLbl').textContent?'<br><span class="muted">'+esc($('#roleLbl').textContent)+'</span>':''}</p><div class="dacts"><button type="button" class="btn" id="daPw">Change password</button><span class="sp"></span><button type="button" class="btn" id="fcancel">Close</button><button type="button" class="btn y" id="daOut">Sign out</button></div>`;
   $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();$('#daPw').onclick=()=>{$('#dlg').close();setTimeout(openPw,50);};$('#daOut').onclick=async()=>{await sb.auth.signOut();location.replace(location.pathname);};$('#dlg').showModal();};
 
 // ---------- database & login (Supabase) ----------
