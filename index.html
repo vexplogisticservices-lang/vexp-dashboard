@@ -285,7 +285,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
 </div>
 
 <style>
-dialog{border:0;border-radius:18px;padding:0;width:min(720px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
+dialog{max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:0;width:min(720px,calc(100vw - 24px));background:var(--card);color:var(--ink);box-shadow:0 24px 70px rgba(0,0,0,.35)}
 dialog::backdrop{background:rgba(10,10,12,.5)}
 dialog form{padding:22px}
 dialog h2{font-size:24px;margin-bottom:16px}
@@ -655,13 +655,13 @@ const F={
     blank:()=>({stage:'Lead',segment:SEGS[0],createdAt:today(),termsDays:15})},
   partner:{col:'partners',title:'Partner',fields:[['name','Owner name','text'],['plates','Plate no(s), comma-separated','text'],['unitType','Unit type','select',UNITS],['phone','Phone','text'],['joined','Joined','date'],['active','Status','bool'],['bondReturned','Bond returned (₱)','number'],['notes','Notes','textarea']],
     blank:()=>({unitType:'L300',joined:today(),active:true,bondReturned:0})},
-  driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Works for (partner)','partner'],['plate','Usual plate no.','text'],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true})},
+  driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Unit / partner (the owner they drive for, or themselves)','partner'],['plate','Usual plate no.','text'],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true})},
   entry:{col:'ledger',title:'Cash entry',fields:[['date','Date','date'],['type','In or out','select',['out','in']],['category','Category','select',[...new Set([...COUT,...CIN])]],['amount','Amount (₱)','number'],['desc','Description','text','w']],
     blank:()=>({date:today(),type:'out',category:'Transport & tolls'})}};
 let modal=null;
 function openForm(kind,id,vals){const def=F[kind],rec=id?(S[def.col].find(x=>x.id===id)||{}):def.blank(),v={...rec,...(vals||{})};modal={kind,id};
   const opt=(arr,cur)=>arr.map(o=>`<option ${String(o)===String(cur)?'selected':''}>${esc(o)}</option>`).join('');
-  const names=t=>[...new Set([...(t==='client'?S.clients.filter(x=>!['Lost','Ended'].includes(x.stage)||x.name===v.client).map(x=>x.name):t==='clientany'?S.clients.map(x=>x.name):S.partners.filter(p=>p.active||p.name===v.partner).map(p=>p.name)),v[t==='clientany'?'client':t]].filter(Boolean))];
+  const names=t=>[...new Set([...(t==='client'?S.clients.filter(x=>x.stage!=='Lost'||x.name===v.client).map(x=>x.name):t==='clientany'?S.clients.map(x=>x.name):S.partners.filter(p=>p.active||p.name===v.partner).map(p=>p.name)),v[t==='clientany'?'client':t]].filter(Boolean))];
   const fields=def.fields.filter(([k])=>isEd()||!MONEY.includes(k));
   $('#dform').innerHTML=`<h2>${id?'Edit':'New'} ${def.title.toLowerCase()}</h2><div class="fgrid">${fields.map(([k,l,t,x])=>{const val=v[k]??'';
     const inp=t==='driver'?`<select id="f_${k}"><option value="">Not assigned yet</option>${S.drivers.filter(d=>d.active!==false||d.email===val).map(d=>`<option value="${esc(d.email)}" ${d.email===val?'selected':''}>${esc(d.name)}${d.partner?' · '+esc(d.partner):''}</option>`).join('')}</select>`:t==='select'?`<select id="f_${k}">${opt(x,val)}</select>`:t==='client'||t==='partner'||t==='clientany'?`<select id="f_${k}"><option value="">${t==='clientany'?'None':'Choose…'}</option>${opt(names(t),val)}</select>`:t==='bool'?`<select id="f_${k}"><option value="1" ${val!==false?'selected':''}>Active</option><option value="0" ${val===false?'selected':''}>Inactive</option></select>`:t==='textarea'?`<textarea id="f_${k}" rows="3">${esc(val)}</textarea>`:`<input id="f_${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}">`;
@@ -678,7 +678,7 @@ function openForm(kind,id,vals){const def=F[kind],rec=id?(S[def.col].find(x=>x.i
   if(!$('#dlg').open)$('#dlg').showModal();}
 function collect(){const o={};F[modal.kind].fields.forEach(([k,,t])=>{const e=$('#f_'+k);if(!e)return;o[k]=t==='number'?num(e.value):t==='bool'?e.value==='1':e.value.trim();});return o;}
 $('#dform').addEventListener('submit',async e=>{e.preventDefault();const def=F[modal.kind],o=collect(),k=modal.kind;
-  if(k==='trip'&&(!o.date||!o.client||!o.partner))return toast('Date, client and partner are needed');
+  if(k==='trip'){const miss=[['date','Date'],['client','Client'],['partner','Partner']].filter(([f])=>!o[f]);$$('#dform .fgrid select,#dform .fgrid input').forEach(x=>x.style.borderColor='');miss.forEach(([f])=>{const x=$('#f_'+f);if(x)x.style.borderColor='var(--red)';});if(miss.length){let m=$('#fmsg');if(!m){m=document.createElement('p');m.id='fmsg';m.style.cssText='color:var(--red);font-weight:600;margin:12px 0 0';$('#dform .dacts').before(m);}m.textContent='Please fill in: '+miss.map(x=>x[1]).join(', ')+(miss.some(x=>x[0]==='client')&&!S.clients.some(c=>c.stage!=='Lost')?'. Add a client first under Clients.':'');return;}}
   if(k==='trip')o.driverName=S.drivers.find(d=>d.email===o.driverEmail)?.name||'';
   if(k==='driver'&&(!o.name||!o.email))return toast('Add the name and login email');if(k==='driver')o.email=o.email.toLowerCase();
   if(k==='meeting'&&(!o.title||!o.date))return toast('Add a title and date');
