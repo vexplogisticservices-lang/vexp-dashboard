@@ -57,6 +57,8 @@ main{padding:20px 28px 40px;max-width:1320px;margin:auto}
 @media(max-width:600px){.topbar{padding:16px 14px 0}main{padding:16px 14px 32px}}
 .view{display:none}.view.on{display:block}
 .note{background:var(--y2);border-radius:12px;padding:12px 16px;margin-bottom:16px}
+.mtabs{display:inline-flex;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:16px}.mtabs button{border:0;background:none;border-radius:9px;padding:9px 16px;font-weight:700;min-height:40px;color:var(--mut)}.mtabs button[aria-pressed=true]{background:var(--y);color:#111}
+.alloc table{width:100%}#v-money td.num,#v-money td.r{white-space:nowrap}.alloc h4{margin:14px 0 4px;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}.alloc tr.t td{font-weight:700;border-top:1px solid var(--line)}
 .note:empty{display:none}
 .card{background:var(--card);border-radius:16px;padding:18px;box-shadow:var(--sh);border:1px solid var(--line)}
 .card h3{font-size:17px}
@@ -251,6 +253,25 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
 </section>
 
 <section class="view" id="v-money">
+  <div class="mtabs" role="group" aria-label="Accounting"><button type="button" data-mt="cash" aria-pressed="true">Cash &amp; billing</button><button type="button" data-mt="fund" aria-pressed="false">Fund tracker</button></div>
+  <div id="mFund" hidden>
+  <div class="tools"><div class="muted">Where each month's net profit goes: tax reserve, mother fund and owners' share</div><span class="sp"></span><button class="btn" id="fSet" data-w="edit">Allocation settings</button><button class="btn" id="addLoan" data-w="edit">+ Loan / investor</button><button class="btn" id="addFtx" data-w="edit">+ Fund entry</button><button class="btn y" id="addFlow" data-w="edit">+ Income or expense</button></div>
+  <div class="kpis" id="fkpi"></div>
+  <div class="note" id="fWarn" hidden></div>
+  <div class="row r2">
+    <div class="card"><h3>Income and expenses</h3><div class="sub" id="flowSub"></div><div class="scroll" id="flows"></div></div>
+    <div class="card"><h3>Allocation</h3><div class="sub" id="allocSub"></div><div id="alloc"></div></div>
+  </div>
+  <div class="row r2">
+    <div class="card"><h3>Fund balances</h3><div class="sub">All months to date: allocated, spent and what is left in each fund</div><div class="scroll" id="fbal"></div></div>
+    <div class="card"><h3>Investors and loans</h3><div class="sub" id="loanSub"></div><div class="scroll" id="loans"></div></div>
+  </div>
+  <div class="row r2">
+    <div class="card"><div class="tools" style="margin:0 0 8px"><div><h3>Fund entries</h3><div class="sub" style="margin:0">Money put in or spent from each fund, newest first</div></div><span class="sp"></span><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">Fund<select id="ftxF"></select></label></div><div class="scroll" id="ftx"></div></div>
+    <div class="card"><h3>Owners' share by month</h3><div class="sub">Salary distribution from the owners' fund</div><div class="scroll" id="shares"></div></div>
+  </div>
+  </div>
+  <div id="mCash">
   <div class="tools"><div class="muted">Who owes VEXP, who VEXP owes, and the cash book</div><span class="sp"></span><button class="btn" id="bankImp" data-w="edit">Import bank statement</button><button class="btn y" id="addEntry">+ Cash entry</button></div>
   <div class="kpis" id="mkpi"></div>
   <div class="row r2">
@@ -260,6 +281,7 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
   <div class="row r3">
     <div class="card"><h3>Cash book</h3><div class="sub" id="ledSub"></div><div class="scroll" id="ledger"></div></div>
     <div class="card"><h3>Spending by category</h3><div class="sub" id="catSub"></div><div id="cats"></div></div>
+  </div>
   </div>
 </section>
 
@@ -412,7 +434,7 @@ const IC={truck:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx
 const icon=k=>`<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></div>`;
 const kpi=(ic,label,val,sub,cls='')=>`<div class="kpi ${cls}">${icon(ic)}<span>${label}</span><b class="num">${val}</b>${sub?`<span>${sub}</span>`:''}</div>`;
 
-const S={raw:{trips:{},trip_money:{}},trips:[],clients:[],partners:[],ledger:[],meetings:[],drivers:[],receipts:[],trip_events:[],invoices:[],bank_txns:[],month:'',sel:new Set(),dday:today(),cday:today(),cmonth:ym(today())};
+const S={raw:{trips:{},trip_money:{}},trips:[],clients:[],partners:[],ledger:[],meetings:[],drivers:[],receipts:[],trip_events:[],invoices:[],bank_txns:[],funds:[],mtab:'cash',month:'',sel:new Set(),dday:today(),cday:today(),cmonth:ym(today())};
 let db=null;
 
 // ---------- routing ----------
@@ -425,7 +447,7 @@ function route(){if(role==='driver')return;let v=location.hash.slice(1);if(!(v i
 addEventListener('hashchange',route);
 
 // ---------- months & selects ----------
-function months(){const set=new Set(PLAN.map(p=>p.m));S.trips.forEach(t=>t.date&&set.add(ym(t.date)));S.ledger.forEach(l=>l.date&&set.add(ym(l.date)));set.add(ym(today()));
+function months(){const set=new Set(PLAN.map(p=>p.m));S.trips.forEach(t=>t.date&&set.add(ym(t.date)));S.ledger.forEach(l=>l.date&&set.add(ym(l.date)));S.funds.forEach(f=>f.kind==='flow'&&f.month&&set.add(f.month));set.add(ym(today()));
   const arr=[...set].sort(),out=[];for(let m=arr[0];m<=arr.at(-1);m=addM(m,1))out.push(m);return out;}
 function fillSelect(el,opts){const v=el.value;el.innerHTML=opts.map(o=>`<option value="${esc(o[0])}">${esc(o[1])}</option>`).join('');if(opts.some(o=>o[0]===v))el.value=v;}
 function syncSelects(){const ms=[...months()].reverse();
@@ -641,6 +663,73 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-paya
   if(!await ask(`Mark ${ts.length} trips paid to ${p} today?`,`Total ${peso(ts.reduce((s,t)=>s+ownerPay(t),0))}. Add the payout to the cash book too.`,'Mark paid'))return;
   let n=0;for(const t of ts){toast(`Saving ${n+1} of ${ts.length}…`);if(await saveTrip(t.id,{ownerPaidDate:today()}))n++;else break;}toast(n+' trips marked paid');});
 
+// ---------- fund tracker ----------
+const FIN_IN=['Weekly net profit','Gulay','Investment','Other income'],FIN_OUT=['Gulay','Meetings','Transport & gas','Professional fees','Messenger','Loan payment','Owner advance','Other'];
+const MSPLIT=['Operating fund','Growth fund','Reimbursement allowance','Emergency fund'],FUNDS=['Initial mother fund','Tax reserve',...MSPLIT];
+const FSET_DEF={kind:'settings',taxPct:20,taxBase:'np',motherPct:30,ownersPct:50,split:{'Operating fund':40,'Growth fund':10,'Reimbursement allowance':40,'Emergency fund':10},owners:[{name:'Lance',pct:25},{name:'Ernesto',pct:25},{name:'Tristan',pct:25},{name:'Edzel',pct:25}]};
+const fset=()=>({...FSET_DEF,...(S.funds.find(f=>f.id==='settings')||{})});
+const fk=k=>S.funds.filter(f=>f.kind===k);
+function allocFor(m){const st=fset(),fl=fk('flow').filter(f=>f.month===m&&f.status!=='Expected');
+  const inn=fl.filter(f=>f.type==='in').reduce((s,f)=>s+num(f.amount),0),out=fl.filter(f=>f.type==='out').reduce((s,f)=>s+num(f.amount),0),np=fl.filter(f=>f.type==='in'&&f.cat==='Weekly net profit').reduce((s,f)=>s+num(f.amount),0);
+  const net=inn-out,pos=Math.max(net,0),tax=num(st.taxPct)/100*(st.taxBase==='np'?np:pos),mother=num(st.motherPct)/100*pos,owners=num(st.ownersPct)/100*pos;
+  const split=Object.fromEntries(MSPLIT.map(f=>[f,mother*num(st.split?.[f])/100])),own=(st.owners||[]).map(o=>({...o,amt:owners*num(o.pct)/100}));
+  return {inn,out,np,net,tax,mother,owners,split,own,total:tax+mother+owners,exp:fk('flow').filter(f=>f.month===m&&f.status==='Expected').reduce((s,f)=>s+(f.type==='in'?1:-1)*num(f.amount),0)};}
+const flowMonths=()=>[...new Set(fk('flow').map(f=>f.month).filter(Boolean))].sort();
+function fundBalances(){const ms=flowMonths().filter(m=>m<=ym(today())),allocd=Object.fromEntries(FUNDS.map(f=>[f,0]));
+  ms.forEach(m=>{const a=allocFor(m);allocd['Tax reserve']+=a.tax;MSPLIT.forEach(f=>allocd[f]+=a.split[f]);});
+  return FUNDS.map(f=>{const tx=fk('fundtx').filter(x=>x.fund===f),inn=tx.filter(x=>x.type==='in').reduce((s,x)=>s+num(x.amount),0),out=tx.filter(x=>x.type!=='in').reduce((s,x)=>s+num(x.amount),0);
+    return {f,allocd:allocd[f],inn,out,bal:allocd[f]+inn-out};});}
+const loanDue=l=>num(l.amount)*(1+num(l.interestPct)/100);
+function renderFunds(){const m=S.month,a=allocFor(m),st=fset(),fl=fk('flow').filter(f=>f.month===m).sort((x,y)=>x.date<y.date?-1:x.date>y.date?1:0);
+  const open=fk('loan').filter(l=>!l.paidDate),owe=open.reduce((s,l)=>s+loanDue(l),0),late=open.filter(l=>l.due&&l.due<=today());
+  const paidShare=fk('share').filter(x=>x.month===m);
+  $('#fkpi').innerHTML=kpi('wallet',`Net · ${mshort(m)}`,pk(a.net),`in ${pk(a.inn)} · out ${pk(a.out)}`+(a.exp?` · expected ${pk(a.exp)}`:''),'hero')+kpi('lock','Tax reserve',pk(a.tax),st.taxPct+'% of '+(st.taxBase==='np'?'weekly net profit':'net'))+kpi('up','Mother fund',pk(a.mother),st.motherPct+'% of net')+kpi('users',"Owners' share",pk(a.owners),st.ownersPct+'% of net · '+paidShare.length+' of '+(st.owners||[]).length+' paid')+kpi('alert','Owed to lenders',pk(owe),late.length?late.length+' due now':open.length+' open');
+  const over=a.net>0&&a.total-a.net>0.5,w=[];
+  if(over)w.push(`<b>Allocations are more than the month's net by ${peso(a.total-a.net)}.</b> Tax reserve is ${st.taxPct}% of weekly net profit (${peso(a.np)}), while the mother fund and owners' share split the net after expenses (${peso(a.net)}). Change the tax base in <b>Allocation settings</b> if that is not intended.`);
+  if(a.net<0)w.push(`<b>This month's expenses are more than its income by ${peso(-a.net)}.</b> Nothing is allocated to the mother fund or owners until the month is positive.`);
+  if(late.length)w.push(`<b>Due now:</b> ${late.map(l=>`${esc(l.name)} ${peso(loanDue(l))} (due ${fdate(l.due)})`).join(', ')}.`);
+  $('#fWarn').hidden=!w.length;$('#fWarn').innerHTML=w.join('<br>');
+  $('#flowSub').textContent=mlab(m)+' · only "Received" counts toward the allocation';
+  const fr=f=>`<tr><td>${fdate(f.date)}</td><td><button type="button" class="link" data-edit="flow" data-id="${esc(f.id)}">${esc(f.desc)}</button>${f.status==='Expected'?' <span class="pill due">Expected</span>':''}</td><td>${esc(f.cat||'')}</td><td class="r num" style="color:${f.type==='in'?'var(--green)':'inherit'}">${f.type==='in'?'+':'−'}${peso(num(f.amount))}</td></tr>`;
+  $('#flows').innerHTML=fl.length?`<table class="stack"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="r">Amount</th></tr></thead><tbody>${fl.map(fr).join('')}<tr><td></td><td><b>Net received</b></td><td></td><td class="r num"><b>${peso(a.net)}</b></td></tr>${a.exp?`<tr><td></td><td class="muted">Expected, not yet received</td><td></td><td class="r num muted">${peso(a.exp)}</td></tr>`:''}</tbody></table>`:'<div class="empty">No income or expenses for this month yet.</div>';
+  const row=(l,p,v,cls='')=>`<tr class="${cls}"><td>${l}</td><td class="r muted">${p}</td><td class="r num">${peso(v)}</td></tr>`;
+  const shareBtn=o=>{const x=paidShare.find(y=>y.name===o.name);return x?`<span class="pill ok">Paid ${fdate(x.paidDate)}</span> <button type="button" class="link" data-unshare="${esc(x.id)}" data-w="edit">Undo</button>`:o.amt>0?`<button type="button" class="btn sm" data-share="${esc(o.name)}" data-amt="${o.amt.toFixed(2)}" data-w="edit">Mark paid</button>`:'';};
+  $('#allocSub').textContent='From '+mlab(m)+"'s received income";
+  $('#alloc').innerHTML=`<div class="alloc"><table><tbody>${row('Tax reserve',st.taxPct+'%',a.tax)}${row('Mother fund',st.motherPct+'%',a.mother)}${row("Owners' distribution",st.ownersPct+'%',a.owners)}${row('Total allocated','',a.total,'t')}</tbody></table>
+    <h4>Mother fund split</h4><table><tbody>${MSPLIT.map(f=>row(f,num(st.split?.[f])+'%',a.split[f])).join('')}</tbody></table>
+    <h4>Owners' distribution</h4><table><tbody>${a.own.map(o=>`<tr><td>${esc(o.name)}</td><td class="r muted">${num(o.pct)}%</td><td class="r num">${peso(o.amt)}</td><td class="r">${shareBtn(o)}</td></tr>`).join('')}</tbody></table></div>`;
+  const fb=fundBalances();
+  $('#fbal').innerHTML=`<table class="stack"><thead><tr><th>Fund</th><th class="r">Allocated</th><th class="r">Added</th><th class="r">Spent</th><th class="r">Balance</th></tr></thead><tbody>${fb.map(b=>`<tr><td>${esc(b.f)}</td><td class="r num">${b.f==='Initial mother fund'?'—':peso(b.allocd)}</td><td class="r num">${peso(b.inn)}</td><td class="r num">${peso(b.out)}</td><td class="r num"><b style="color:${b.bal<0?'var(--red)':'inherit'}">${peso(b.bal)}</b></td></tr>`).join('')}</tbody></table>`;
+  const ls=[...fk('loan')].sort((x,y)=>(!!x.paidDate-!!y.paidDate)||String(x.due||'9').localeCompare(String(y.due||'9')));
+  $('#loanSub').textContent=open.length?`${open.length} not yet paid back · ${peso(owe)}`:'Nothing owed';
+  $('#loans').innerHTML=ls.length?`<table class="stack"><thead><tr><th>Name</th><th>Type</th><th class="r">Amount due</th><th>Due</th><th>Status</th></tr></thead><tbody>${ls.map(l=>`<tr><td><button type="button" class="link" data-edit="loan" data-id="${esc(l.id)}">${esc(l.name)}</button></td><td>${esc(l.type||'')}</td><td class="r num">${peso(loanDue(l))}</td><td>${l.due?fdate(l.due):'<span class="muted">not set</span>'}</td><td>${l.paidDate?`<span class="pill ok">Paid ${fdate(l.paidDate)}</span>`:`<span class="pill ${l.due&&l.due<=today()?'bad':'due'}">${l.due&&l.due<=today()?'Due':'Open'}</span> <button type="button" class="btn sm" data-loanpaid="${esc(l.id)}" data-w="edit">Mark paid</button>`}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No loans or investors.</div>';
+  const sel=$('#ftxF');if(!sel.options.length)sel.innerHTML='<option value="">All funds</option>'+FUNDS.map(f=>`<option>${esc(f)}</option>`).join('');
+  const tx=fk('fundtx').filter(x=>!sel.value||x.fund===sel.value).sort((x,y)=>x.date===y.date?num(y.seq)-num(x.seq):(x.date<y.date?1:-1)).slice(0,200);
+  $('#ftx').innerHTML=tx.length?`<table class="stack"><thead><tr><th>Date</th><th>Fund</th><th>Description</th><th class="r">Amount</th></tr></thead><tbody>${tx.map(x=>`<tr><td>${fdate(x.date)}</td><td>${esc(x.fund)}</td><td><button type="button" class="link" data-edit="fundtx" data-id="${esc(x.id)}">${esc(x.desc)}</button></td><td class="r num" style="color:${x.type==='in'?'var(--green)':'inherit'}">${x.type==='in'?'+':'−'}${peso(num(x.amount))}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No fund entries yet. Use + Fund entry when money is spent from a fund.</div>';
+  const ms=flowMonths().reverse(),own=(st.owners||[]).map(o=>o.name);
+  $('#shares').innerHTML=ms.length?`<table class="stack"><thead><tr><th>Month</th>${own.map(n=>`<th class="r">${esc(n)}</th>`).join('')}</tr></thead><tbody>${ms.map(mm=>{const al=allocFor(mm),ps=fk('share').filter(x=>x.month===mm);return `<tr><td>${mlab(mm)}</td>${al.own.map(o=>{const p=ps.find(x=>x.name===o.name);return `<td class="r num">${peso(o.amt)}<br><small class="${p?'':'muted'}">${p?'Paid':'Not paid'}</small></td>`}).join('')}</tr>`}).join('')}</tbody></table>`:'<div class="empty">No months yet.</div>';}
+$$('[data-mt]').forEach(b=>b.onclick=()=>{S.mtab=b.dataset.mt;$$('[data-mt]').forEach(x=>x.setAttribute('aria-pressed',x===b));$('#mFund').hidden=S.mtab!=='fund';$('#mCash').hidden=S.mtab==='fund';render();});
+$('#ftxF').onchange=()=>renderFunds();
+$('#addFlow').onclick=()=>openForm('flow');$('#addFtx').onclick=()=>openForm('fundtx');$('#addLoan').onclick=()=>openForm('loan');
+document.addEventListener('click',async e=>{const sh=e.target.closest('[data-share]'),us=e.target.closest('[data-unshare]'),lp=e.target.closest('[data-loanpaid]');
+  if(sh){const n=sh.dataset.share,amt=+sh.dataset.amt;if(await ask(`Mark ${n}'s share paid?`,`${peso(amt)} for ${mlab(S.month)}, paid today.`,'Mark paid'))await save('funds',`share-${S.month}-${n.toLowerCase().replace(/[^a-z0-9]+/g,'-')}`,{kind:'share',month:S.month,name:n,amount:amt,paidDate:today()});}
+  if(us&&await ask('Undo this payment?','It will show as not paid again.','Undo')){const {error}=await sb.from('funds').delete().eq('id',us.dataset.unshare);if(error)toast('Could not undo: '+error.message);else{S.funds=S.funds.filter(x=>x.id!==us.dataset.unshare);render();}}
+  if(lp){const l=S.funds.find(x=>x.id===lp.dataset.loanpaid);if(l&&await ask(`Mark ${l.name} paid back?`,`${peso(loanDue(l))}, paid today. Add the payment as an expense too if it came from this month's money.`,'Mark paid')){const {id,...d}=l;await save('funds',id,{...d,paidDate:today()});}}});
+$('#fSet').onclick=()=>{const st=fset();modal={kind:'fset'};
+  $('#dform').innerHTML=`<h2>Allocation settings</h2><p class="muted" style="margin:-8px 0 12px">Applies to every month. Percentages of each fund group should add up to 100.</p><div class="fgrid">
+    <label>Tax reserve (%)<input id="s_tax" type="number" step="any" value="${num(st.taxPct)}"></label><label>Tax reserve is a % of<select id="s_base"><option value="np" ${st.taxBase==='np'?'selected':''}>Weekly net profit only (as in the Excel)</option><option value="net" ${st.taxBase!=='np'?'selected':''}>Net after expenses</option></select></label>
+    <label>Mother fund (% of net)<input id="s_mom" type="number" step="any" value="${num(st.motherPct)}"></label><label>Owners' distribution (% of net)<input id="s_own" type="number" step="any" value="${num(st.ownersPct)}"></label>
+    ${MSPLIT.map((f,i)=>`<label>${esc(f)} (% of mother fund)<input id="s_sp${i}" type="number" step="any" value="${num(st.split?.[f])}"></label>`).join('')}
+    <label class="w">Owners and their share (%), one per line<textarea id="s_ow" rows="4">${esc((st.owners||[]).map(o=>o.name+' '+num(o.pct)).join('\n'))}</textarea></label></div><p id="s_msg" class="need" style="margin:10px 0 0"></p>
+    <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="s_save">Save</button></div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();
+  $('#s_save').onclick=async()=>{const split=Object.fromEntries(MSPLIT.map((f,i)=>[f,num($('#s_sp'+i).value)])),owners=$('#s_ow').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>{const mm=x.match(/^(.*?)[\s,:]+([\d.]+)\s*%?$/);return mm?{name:mm[1].trim(),pct:+mm[2]}:{name:x,pct:0};});
+    const sumS=Object.values(split).reduce((a,b)=>a+b,0),sumO=owners.reduce((a,o)=>a+o.pct,0),msg=[];
+    if(Math.abs(sumS-100)>0.01)msg.push(`Mother fund split adds up to ${sumS}%, not 100%.`);if(Math.abs(sumO-100)>0.01)msg.push(`Owners' shares add up to ${sumO}%, not 100%.`);
+    if(msg.length){$('#s_msg').textContent=msg.join(' ');return;}
+    if(await save('funds','settings',{kind:'settings',taxPct:num($('#s_tax').value),taxBase:$('#s_base').value,motherPct:num($('#s_mom').value),ownersPct:num($('#s_own').value),split,owners})){$('#dlg').close();toast('Settings saved');}};
+  $('#dlg').showModal();};
+
 // ---------- plan ----------
 function renderPlan(){const rows=PLAN.map(p=>{const tr=tripsIn(p.m);return{...p,act:tr.length,mar:tr.reduce((s,t)=>s+net(t),0),cst:opCost(p.m),sig:S.clients.filter(c=>c.signedDate&&ym(c.signedDate)>='2027-01'&&ym(c.signedDate)<=p.m).length,mt:clientMeetings(p.m).length}});
   const done=rows.filter(r=>r.m<=ym(today()));
@@ -649,7 +738,7 @@ function renderPlan(){const rows=PLAN.map(p=>{const tr=tripsIn(p.m);return{...p,
   $('#planTable').innerHTML=`<table class="stack"><thead><tr><th>Month</th><th class="r">Trips target</th><th class="r">Actual</th><th>Progress</th><th class="r">Client meetings</th><th class="r">Clients signed (target)</th><th class="r">Margin target</th><th class="r">Actual margin</th><th class="r">Cost budget</th><th class="r">Actual costs</th></tr></thead><tbody>${rows.map(r=>{const pct=Math.min(100,Math.round(r.act/r.trips*100));
     return `<tr><td><b>${mlab(r.m)}</b></td><td class="r num">${r.trips}</td><td class="r num"><b>${r.act}</b></td><td style="min-width:120px"><div class="prog"><i style="width:${pct}%;background:${pct>=100?'var(--green)':'var(--y)'}"></i></div><small class="muted">${pct}%</small></td><td class="r num">${r.mt} / 10</td><td class="r num">${r.sig} (${r.clients})</td><td class="r num">${pk(r.trips*1471.5)}</td><td class="r num">${pk(r.mar)}</td><td class="r num">${pk(r.cost)}</td><td class="r num">${pk(r.cst)}</td></tr>`}).join('')}</tbody></table>`;}
 
-function render(){if(role==='driver'){if(user)renderDriver();return;}if(!S.view)return;syncSelects();({invoices:renderInvoices,reimb:renderReimb,overview:renderOverview,dispatch:renderDispatch,calendar:renderCalendar,trips:renderTrips,clients:renderClients,partners:renderPartners,money:renderMoney,plan:renderPlan})[S.view]();updBadges();}
+function render(){if(role==='driver'){if(user)renderDriver();return;}if(!S.view)return;syncSelects();({invoices:renderInvoices,reimb:renderReimb,overview:renderOverview,dispatch:renderDispatch,calendar:renderCalendar,trips:renderTrips,clients:renderClients,partners:renderPartners,money:()=>S.mtab==='fund'?renderFunds():renderMoney(),plan:renderPlan})[S.view]();updBadges();}
 
 // ---------- forms ----------
 const F={
@@ -662,6 +751,12 @@ const F={
   partner:{col:'partners',title:'Partner',fields:[['name','Owner name','text'],['plates','Plate no(s), comma-separated','text'],['unitType','Unit type','select',UNITS],['phone','Phone','text'],['joined','Joined','date'],['active','Status','bool'],['bondReturned','Bond returned (₱)','number'],['notes','Notes','textarea']],
     blank:()=>({unitType:'L300',joined:today(),active:true,bondReturned:0})},
   driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Unit / partner (the owner they drive for, or themselves)','partner'],['plate','Usual plate no.','text'],['seesPay','Can see weekly earnings in the app','select',['Yes','No']],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true,seesPay:'Yes'})},
+  flow:{col:'funds',title:'Income or expense',fields:[['date','Date','date'],['month','Counts toward month','month'],['type','Income or expense','select',['in','out']],['cat','Category','select',[...FIN_IN,...FIN_OUT]],['amount','Amount (₱)','number'],['status','Status','select',['Received','Expected']],['desc','Description','text','w']],
+    blank:()=>({kind:'flow',date:today(),month:S.month||ym(today()),type:'in',cat:'Weekly net profit',status:'Received'})},
+  fundtx:{col:'funds',title:'Fund entry',fields:[['fund','Fund','select',FUNDS],['date','Date','date'],['type','Money in or spent','select',['out','in']],['amount','Amount (₱)','number'],['desc','Description','text','w']],
+    blank:()=>({kind:'fundtx',fund:'Operating fund',date:today(),type:'out'})},
+  loan:{col:'funds',title:'Loan or investor',fields:[['name','Name','text'],['type','Type','select',['Loan to VEXP','Investor']],['date','Date received','date'],['amount','Amount (₱)','number'],['interestPct','Interest (%)','number'],['due','Due date','date'],['paidDate','Paid back on','date'],['notes','Notes','textarea']],
+    blank:()=>({kind:'loan',type:'Loan to VEXP',date:today(),interestPct:0})},
   entry:{col:'ledger',title:'Cash entry',fields:[['date','Date','date'],['type','In or out','select',['out','in']],['category','Category','select',[...new Set([...COUT,...CIN])]],['amount','Amount (₱)','number'],['desc','Description','text','w']],
     blank:()=>({date:today(),type:'out',category:'Transport & tolls'})}};
 let modal=null;
@@ -670,9 +765,9 @@ function openForm(kind,id,vals){const def=F[kind],rec=id?(S[def.col].find(x=>x.i
   const names=t=>[...new Set([...(t==='client'?S.clients.filter(x=>x.stage!=='Lost'||x.name===v.client).map(x=>x.name):t==='clientany'?S.clients.map(x=>x.name):S.partners.filter(p=>p.active||p.name===v.partner).map(p=>p.name)),v[t==='clientany'?'client':t]].filter(Boolean))];
   const fields=def.fields.filter(([k])=>isEd()||!MONEY.includes(k));
   $('#dform').innerHTML=`<h2>${id?'Edit':'New'} ${def.title.toLowerCase()}</h2><div class="fgrid">${fields.map(([k,l,t,x])=>{const val=v[k]??'';
-    const inp=t==='driver'?`<select id="f_${k}"><option value="">Not assigned yet</option>${S.drivers.filter(d=>d.active!==false||d.email===val).map(d=>`<option value="${esc(d.email)}" ${d.email===val?'selected':''}>${esc(d.name)}${d.partner?' · '+esc(d.partner):''}</option>`).join('')}</select>`:t==='select'?`<select id="f_${k}">${opt(x,val)}</select>`:t==='client'||t==='partner'||t==='clientany'?`<select id="f_${k}"><option value="">${t==='clientany'?'None':'Choose…'}</option>${opt(names(t),val)}</select>`:t==='bool'?`<select id="f_${k}"><option value="1" ${val!==false?'selected':''}>Active</option><option value="0" ${val===false?'selected':''}>Inactive</option></select>`:t==='textarea'?`<textarea id="f_${k}" rows="3">${esc(val)}</textarea>`:`<input id="f_${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}">`;
+    const inp=t==='month'?`<input id="f_${k}" type="month" value="${esc(val)}">`:t==='driver'?`<select id="f_${k}"><option value="">Not assigned yet</option>${S.drivers.filter(d=>d.active!==false||d.email===val).map(d=>`<option value="${esc(d.email)}" ${d.email===val?'selected':''}>${esc(d.name)}${d.partner?' · '+esc(d.partner):''}</option>`).join('')}</select>`:t==='select'?`<select id="f_${k}">${opt(x,val)}</select>`:t==='client'||t==='partner'||t==='clientany'?`<select id="f_${k}"><option value="">${t==='clientany'?'None':'Choose…'}</option>${opt(names(t),val)}</select>`:t==='bool'?`<select id="f_${k}"><option value="1" ${val!==false?'selected':''}>Active</option><option value="0" ${val===false?'selected':''}>Inactive</option></select>`:t==='textarea'?`<textarea id="f_${k}" rows="3">${esc(val)}</textarea>`:`<input id="f_${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}">`;
     return `<label class="${x==='w'||t==='textarea'?'w':''}">${esc(l)}${inp}</label>`}).join('')}</div>${kind==='trip'&&isEd()?'<div class="prev" id="tprev"></div>':''}${kind==='trip'&&id?`<button type="button" class="btn sm" data-rc="${esc(id)}" style="margin-top:10px">Receipts and GPS (${tripRc(id).length})</button>`:''}
-    <div class="dacts">${id?`<button type="button" class="btn del" id="fdel">Delete</button>`:''}${id&&kind!=='entry'&&kind!=='client'&&kind!=='partner'&&kind!=='driver'?'<button type="button" class="btn" id="fdup">Duplicate</button>':''}<span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="submit" class="btn y" id="fsave">Save</button></div>`;
+    <div class="dacts">${id?`<button type="button" class="btn del" id="fdel">Delete</button>`:''}${id&&!['flow','fundtx','loan'].includes(kind)&&kind!=='entry'&&kind!=='client'&&kind!=='partner'&&kind!=='driver'?'<button type="button" class="btn" id="fdup">Duplicate</button>':''}<span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="submit" class="btn y" id="fsave">Save</button></div>`;
   if(kind==='trip'){const pv=()=>{if(!$('#tprev'))return;const t=collect();$('#tprev').innerHTML=`<span>Billed <b>${peso(billed(t))}</b></span><span>Owner gets <b>${peso(ownerPay(t))}</b></span><span>VEXP keeps <b>${peso(gross(t))}</b> (${peso(net(t))} after EWT)</span>`};pv();$('#dform').oninput=pv;
     $('#f_partner').onchange=()=>{const p=S.partners.find(x=>x.name===$('#f_partner').value);if(p){$('#f_plate').value=String(p.plates||'').split(',')[0].trim();$('#f_unitType').value=p.unitType||'L300';const d=S.drivers.find(x=>x.partner===p.name&&x.active!==false);if(d&&!$('#f_driverEmail').value){$('#f_driverEmail').value=d.email;if(d.plate)$('#f_plate').value=d.plate;}}pv();};
     $('#f_driverEmail').onchange=()=>{const d=S.drivers.find(x=>x.email===$('#f_driverEmail').value);if(d?.plate)$('#f_plate').value=d.plate;if(d?.partner&&!$('#f_partner').value)$('#f_partner').value=d.partner;};}
@@ -691,6 +786,8 @@ $('#dform').addEventListener('submit',async e=>{e.preventDefault();const def=F[m
   if(k==='client'&&!o.name)return toast('Add the company name');
   if(k==='partner'&&!o.name)return toast('Add the owner name');
   if(k==='entry'&&(!o.desc||!o.amount))return toast('Add a description and amount');
+  if((k==='flow'||k==='fundtx')&&(!o.desc||!o.amount||!o.date))return toast('Add the date, description and amount');if(k==='flow'&&!o.month)o.month=ym(o.date);
+  if(k==='loan'&&(!o.name||!o.amount))return toast('Add the name and amount');
   if(k==='client'&&o.stage==='Signed'&&!o.signedDate)o.signedDate=today();
   const old=modal.id?S[def.col].find(x=>x.id===modal.id):null,rec={...(old||def.blank()),...o};delete rec.id;
   const id=modal.id||(def.col.slice(0,1)+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
@@ -912,7 +1009,7 @@ $('#dAcct').onclick=()=>{modal={kind:'acct'};$('#dform').innerHTML=`<h2>Account<
 
 // ---------- database & login (Supabase) ----------
 const CFG=window.VEXP_CONFIG||{},initHash=location.hash;
-const TABLES={editor:['trips','trip_money','clients','partners','ledger','meetings','drivers','receipts','trip_events','invoices','bank_txns'],dispatcher:['trips','clients','partners','meetings','drivers','receipts','trip_events'],driver:['trips','receipts','trip_events']};TABLES.viewer=TABLES.editor;
+const TABLES={editor:['trips','trip_money','clients','partners','ledger','meetings','drivers','receipts','trip_events','invoices','bank_txns','funds'],dispatcher:['trips','clients','partners','meetings','drivers','receipts','trip_events'],driver:['trips','receipts','trip_events']};TABLES.viewer=TABLES.editor;
 let sb=null,user=null,role='viewer',COLS=[];
 function merge(){S.trips=Object.entries(S.raw.trips).map(([id,d])=>({...(S.raw.trip_money[id]||{}),...d,id}));}
 const stamp=()=>({updated_by:user.email,updated_at:new Date().toISOString()});
