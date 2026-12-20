@@ -36,6 +36,7 @@ aside .lg{height:30px;width:auto;margin:2px 10px 6px}
 aside nav{display:grid;gap:2px}
 aside a{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:10px;color:#b9bcc2;text-decoration:none;font-weight:600;font-size:14.5px;min-height:44px}
 aside a svg{width:20px;height:20px;flex:none}
+aside a[hidden]{display:none}
 aside a:hover{background:#1d1f23;color:#fff}
 aside a[aria-current=page]{background:var(--y);color:#111}
 aside .foot{margin-top:auto;font-size:12px;color:#7d8189;padding:0 12px}
@@ -99,20 +100,22 @@ tbody tr:hover{background:var(--soft)}
 .empty{padding:22px;text-align:center;color:var(--mut);background:var(--soft);border-radius:12px}
 </style>
 
-<div class="app">
+<div class="app" id="appShell" hidden>
 <aside>
   <img class="lg" src="logo-light.png" alt="VEXP">
   <nav id="nav">
-    <a href="#overview"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
+    <a href="#overview" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg>Overview</a>
     <a href="#dispatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/></svg>Dispatch<span class="badge" id="bDisp" hidden></span></a>
     <a href="#calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar<span class="badge" id="bCal" hidden></span></a>
     <a href="#trips"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Trip log</a>
-    <a href="#clients"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clients</a>
+    <a href="#clients" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>Clients</a>
     <a href="#partners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 3 7l9 5 9-5-9-5z"/><path d="m3 17 9 5 9-5M3 12l9 5 9-5"/></svg>Partners</a>
-    <a href="#money"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>Billing &amp; cash</a>
-    <a href="#plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>2027 plan</a>
+    <a href="#invoices" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h6"/></svg>Invoices<span class="badge" id="bInv" hidden></span></a>
+    <a href="#reimb" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l3-2 3 2 3-2 3 2 3-2 1 .7V2l-3 2-3-2-3 2-3-2-3 2z"/><path d="M8 9h8M8 13h6"/></svg>Reimbursements<span class="badge" id="bRe" hidden></span></a>
+    <a href="#money" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="13" rx="2"/><circle cx="12" cy="12.5" r="3"/><path d="M6 10v5M18 10v5"/></svg>Billing &amp; cash</a>
+    <a href="#plan" data-r="fin"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="m7 15 4-4 3 3 6-7"/></svg>2027 plan</a>
   </nav>
-  <div class="foot"><span id="who"></span><br><span id="roleLbl"></span><br><button type="button" class="btn sm" id="signOut" style="margin-top:8px;background:#1d1f23;color:#fff;border-color:#2a2c31">Sign out</button></div>
+  <div class="foot"><span id="who"></span><br><span id="roleLbl"></span><br><button type="button" class="btn sm" id="chgPw" style="margin-top:8px;background:#1d1f23;color:#fff;border-color:#2a2c31">Change password</button> <button type="button" class="btn sm" id="signOut" style="margin-top:8px;background:#1d1f23;color:#fff;border-color:#2a2c31">Sign out</button></div>
 </aside>
 <div>
 <div class="topbar"><h1 id="ptitle">Overview</h1><span class="sp"></span>
@@ -202,11 +205,11 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
     <label>Client<select id="tc"></select></label>
     <label>Partner<select id="tp"></select></label>
     <label>Status<select id="ts"><option value="">Any status</option></select></label>
-    <label>Payments<select id="tpay"><option value="">All</option><option value="cu">Client not paid</option><option value="ou">Owner not paid</option><option value="nb">Not billed</option></select></label>
+    <label data-fin>Payments<select id="tpay"><option value="">All</option><option value="cu">Client not paid</option><option value="ou">Owner not paid</option><option value="nb">Not billed</option></select></label>
     <span class="sp"></span>
     <button class="btn" id="copyCsv">Copy as CSV</button>
   </div>
-  <div class="bulk" id="bulk"><b id="bulkN"></b><input type="date" id="bulkDate" aria-label="Date for selected trips"><button class="btn sm" data-bulk="billedDate">Mark billed</button><button class="btn sm" data-bulk="clientPaidDate">Mark client paid</button><button class="btn sm" data-bulk="ownerPaidDate">Mark owner paid</button><button class="btn sm" id="bulkClear">Clear</button></div>
+  <div class="bulk" id="bulk" data-fin><b id="bulkN"></b><input type="date" id="bulkDate" aria-label="Date for selected trips"><button class="btn sm" data-bulk="billedDate">Mark billed</button><button class="btn sm" data-bulk="clientPaidDate">Mark client paid</button><button class="btn sm" data-bulk="ownerPaidDate">Mark owner paid</button><button class="btn sm" id="bulkClear">Clear</button></div>
   <div class="sumline" id="tsum"></div>
   <div class="scroll" id="tripTable"></div>
   </div>
@@ -240,12 +243,13 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
 .pcard.off{opacity:.6}
 </style>
 <section class="view" id="v-partners">
-  <div class="tools"><div class="muted">Target: 18+ trips per unit per month</div><span class="sp"></span><button class="btn y" id="addPartner">+ Partner</button></div>
+  <div class="tools"><div class="muted">Target: 18+ trips per unit per month</div><span class="sp"></span><button class="btn y" id="addPartner" data-w="edit">+ Partner</button></div>
   <div class="pgrid" id="pgrid"></div>
+  <div class="card" style="margin-top:16px"><div class="tools" style="margin:0 0 8px"><div><h3>Drivers</h3><div class="sub" style="margin:0">Each driver signs in to the VEXP app to see their own trips, tap status and upload receipts</div></div><span class="sp"></span><button class="btn y" id="addDriver">+ Driver</button></div><div class="scroll" id="drvTable"></div></div>
 </section>
 
 <section class="view" id="v-money">
-  <div class="tools"><div class="muted">Who owes VEXP, who VEXP owes, and the cash book</div><span class="sp"></span><button class="btn y" id="addEntry">+ Cash entry</button></div>
+  <div class="tools"><div class="muted">Who owes VEXP, who VEXP owes, and the cash book</div><span class="sp"></span><button class="btn" id="bankImp" data-w="edit">Import bank statement</button><button class="btn y" id="addEntry">+ Cash entry</button></div>
   <div class="kpis" id="mkpi"></div>
   <div class="row r2">
     <div class="card"><h3>Client receivables</h3><div class="sub">Delivered trips the client has not paid</div><div class="scroll" id="recv"></div></div>
@@ -255,6 +259,20 @@ input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:#F3B826}
     <div class="card"><h3>Cash book</h3><div class="sub" id="ledSub"></div><div class="scroll" id="ledger"></div></div>
     <div class="card"><h3>Spending by category</h3><div class="sub" id="catSub"></div><div id="cats"></div></div>
   </div>
+</section>
+
+<section class="view" id="v-invoices">
+  <div class="tools"><div class="muted">Bill delivered trips by client, then track each invoice until it is paid</div></div>
+  <div class="kpis" id="ikpi"></div>
+  <div class="card" style="margin-top:16px"><h3>Pending: delivered but not invoiced</h3><div class="sub">Group by client and create an invoice</div><div class="scroll" id="iPend"></div></div>
+  <div class="card" style="margin-top:16px"><div class="tools" style="margin:0 0 8px"><div><h3>Invoices</h3></div><span class="sp"></span><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">Status<select id="iStat"><option value="open">Unpaid (draft and sent)</option><option value="">All</option><option>Draft</option><option>Sent</option><option>Paid</option></select></label></div><div class="scroll" id="iList"></div></div>
+</section>
+
+<section class="view" id="v-reimb">
+  <div class="tools"><div class="muted">Receipts uploaded by drivers and dispatch: review, approve for the 3PL, then pay the owner</div><span class="sp"></span><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">Status<select id="rStat"><option value="">All</option><option>Submitted</option><option>Approved</option><option>Rejected</option><option>Billed</option><option>Paid to owner</option></select></label><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">Item<select id="rKind"><option value="">All items</option></select></label></div>
+  <div class="kpis" id="rkpi"></div>
+  <div class="card" style="margin-top:16px"><h3>Receipts</h3><div class="sub">Approved amounts update each trip's reimbursement automatically</div><div class="scroll" id="rList"></div></div>
+  <div class="card" style="margin-top:16px"><h3>Delivered trips missing a POD</h3><div class="sub">Signed delivery receipt not uploaded yet</div><div id="rPod"></div></div>
 </section>
 
 <section class="view" id="v-plan">
@@ -280,6 +298,35 @@ dialog h2{font-size:24px;margin-bottom:16px}
 #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--side);color:#fff;padding:10px 16px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:opacity .2s;z-index:60}
 #toast.on{opacity:1}
 </style>
+<style>
+#drv{min-height:100vh;background:var(--bg)}
+#drv[hidden]{display:none}
+.dtop{background:var(--side);color:#fff;display:flex;align-items:center;gap:10px;padding:12px 16px;position:sticky;top:0;z-index:20}
+.dtop img{height:24px;width:auto}.dtop .sp{flex:1}.dtop small{color:#b9bcc2;font-size:12.5px}
+.dtabs{display:flex;gap:6px;padding:12px 16px 0;max-width:720px;margin:auto}
+.dtabs button{flex:1;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:700}
+.dtabs button[aria-pressed=true]{background:var(--y);border-color:var(--y);color:#111}
+#dMain{max-width:720px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px}
+.dcard{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:10px;box-shadow:var(--sh)}
+.dcard .when{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.dcard .when b{font-family:Archivo,sans-serif;font-size:20px}
+.dcard .route{font-size:16px;font-weight:600}
+.dcard .meta{color:var(--mut);font-size:14px}
+.dbtns{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.dbtns .btn{min-height:52px;justify-content:center;font-size:16px}
+.rlist{display:grid;gap:6px}
+.rrow{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px}
+.need{color:var(--red);font-weight:600;font-size:14px}
+#print{display:none}
+@media print{body>*:not(#print){display:none!important}#print{display:block;color:#111;background:#fff;font:12px/1.45 Inter,Arial,sans-serif;padding:0}#print table{width:100%;border-collapse:collapse}#print th,#print td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left}#print .r{text-align:right}}
+</style>
+<div id="drv" hidden>
+  <div class="dtop"><img src="logo-light.png" alt="VEXP"><span class="sp"></span><small id="dWho"></small><button type="button" class="btn sm" id="dAcct" style="background:#1d1f23;color:#fff;border-color:#2a2c31">Account</button></div>
+  <div class="dtabs"><button type="button" data-dt="mine" aria-pressed="true">My trips</button><button type="button" data-dt="hist" aria-pressed="false">History</button></div>
+  <div class="note" id="dStatus" style="max-width:690px;margin:12px auto 0" hidden></div>
+  <main id="dMain"></main>
+</div>
+<div id="print"></div>
 <dialog id="dlg"><form id="dform" method="dialog"></form></dialog>
 <div id="toast" role="status"></div>
 
@@ -291,7 +338,10 @@ dialog h2{font-size:24px;margin-bottom:16px}
 #auth h2{font-size:24px}
 #auth label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
 #auth .msg{font-size:14px;color:var(--mut);min-height:1.2em}
-.ro .btn.y,.ro #addMeeting,.ro [data-adv],.ro [data-payall],.ro .bulk{display:none!important}
+.ro .btn.y,.ro #addMeeting,.ro [data-adv],.ro [data-payall],.ro .bulk,.ro [data-w]{display:none!important}
+.app[hidden]{display:none}
+.nofin [data-fin]{display:none!important}
+body:not(.ed) [data-w=edit]{display:none!important}
 </style>
 <div id="auth">
   <form id="authForm" autocomplete="on">
@@ -346,19 +396,26 @@ const COUT=['Owner payout','Transport & tolls','Meetings & food','Tax & complian
 const OPS=['Transport & tolls','Meetings & food','Tax & compliance','Staff & allowances','Marketing','Other'];
 const PLAN=[10,25,40,55,70,85,100,115,130,145,160,175].map((t,i)=>({m:'2027-'+pad(i+1),trips:t,clients:i+1,cost:i<6?23000:41000}));
 const planOf=m=>PLAN.find(p=>p.m===m);
+const MONEY=['clientRate','reimb','ownerRate','fee','bond','damage','billedDate','clientPaidDate','ownerPaidDate','invoiceId'];
+const RK=['POD','Toll','Parking','Extra drop','Waiting time','Helper','Other'],RST=['Submitted','Approved','Rejected','Billed','Paid to owner'];
+const fin=()=>role==='editor'||role==='viewer',disp=()=>role==='editor'||role==='dispatcher',isEd=()=>role==='editor';
+const canWrite=c=>role==='editor'||(role==='dispatcher'&&['trips','meetings','drivers','receipts'].includes(c));
+const tripRc=id=>S.receipts.filter(r=>r.tripId===id),hasPod=t=>tripRc(t.id).some(r=>r.kind==='POD');
+const mapLink=(lat,lng,label='Map')=>lat!=null&&lng!=null&&lat!==''?`<a href="https://www.google.com/maps?q=${+lat},${+lng}" target="_blank" rel="noopener">${esc(label)}</a>`:'';
 const IC={truck:'<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="2"/><circle cx="17" cy="18" r="2"/>',peso:'<path d="M7 20V4h6a4 4 0 0 1 0 8H7M4 8h14M4 11h14"/>',up:'<path d="m3 17 6-6 4 4 8-8"/><path d="M14 7h7v7"/>',cost:'<path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>',users:'<circle cx="9" cy="7" r="4"/><path d="M2 21v-2a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v2"/>',in:'<path d="M12 3v12m0 0-4-4m4 4 4-4M4 21h16"/>',out:'<path d="M12 21V9m0 0-4 4m4-4 4 4M4 3h16"/>',wallet:'<rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h.01M2 10h20"/>',lock:'<rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',alert:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',check:'<path d="M20 6 9 17l-5-5"/>',road:'<path d="M4 19 8 5M20 19 16 5M12 6v2M12 11v2M12 16v2"/>'};
 const icon=k=>`<div class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg></div>`;
 const kpi=(ic,label,val,sub,cls='')=>`<div class="kpi ${cls}">${icon(ic)}<span>${label}</span><b class="num">${val}</b>${sub?`<span>${sub}</span>`:''}</div>`;
 
-const S={trips:[],clients:[],partners:[],ledger:[],meetings:[],month:'',sel:new Set(),dday:today(),cday:today(),cmonth:ym(today())};
+const S={raw:{trips:{},trip_money:{}},trips:[],clients:[],partners:[],ledger:[],meetings:[],drivers:[],receipts:[],trip_events:[],invoices:[],bank_txns:[],month:'',sel:new Set(),dday:today(),cday:today(),cmonth:ym(today())};
 let db=null;
 
 // ---------- routing ----------
-const VIEWS={overview:'Overview',dispatch:'Dispatch',calendar:'Calendar',trips:'Trip log',clients:'Clients',partners:'Fleet partners',money:'Billing & cash',plan:'2027 plan vs actual'};
-function route(){const v=location.hash.slice(1) in VIEWS?location.hash.slice(1):'overview';S.view=v;
+const VIEWS={overview:'Overview',dispatch:'Dispatch',calendar:'Calendar',trips:'Trip log',clients:'Clients',partners:'Fleet partners',money:'Billing & cash',plan:'2027 plan vs actual',invoices:'Invoices',reimb:'Reimbursements'};
+const ALLOW={dispatch:1,calendar:1,trips:1,partners:1},allowed=v=>fin()||ALLOW[v];
+function route(){if(role==='driver')return;let v=location.hash.slice(1);if(!(v in VIEWS)||!allowed(v))v=fin()?'overview':'dispatch';S.view=v;
   $$('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));
   $$('#nav a').forEach(a=>{a.getAttribute('href')==='#'+v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')});
-  $('#ptitle').textContent=VIEWS[v];$('#month').hidden=v==='dispatch'||v==='calendar'||v==='plan';render();}
+  $('#ptitle').textContent=VIEWS[v];$('#month').hidden=['dispatch','calendar','plan','invoices','reimb'].includes(v);render();}
 addEventListener('hashchange',route);
 
 // ---------- months & selects ----------
@@ -422,6 +479,11 @@ function renderOverview(){
   const todayTrips=S.trips.filter(t=>t.date===td&&t.status!=='Cancelled').sort(byTime),todayMeet=S.meetings.filter(x=>x.date===td).sort(byTime);
   const goal=p?p.trips:Math.max(tr.length,1),pct=Math.min(100,Math.round(tr.length/goal*100));
   const alerts=[];
+  const nopod=S.trips.filter(t=>isDone(t)&&!t.source&&!hasPod(t)).length,toRev=S.receipts.filter(r=>r.status==='Submitted').length,odInv=S.invoices.filter(overdue),pendN=pendTrips().length;
+  if(odInv.length)alerts.push(['r',`${odInv.length} invoice${odInv.length>1?'s are':' is'} overdue (${peso(odInv.reduce((s,i)=>s+num(i.total),0))}).`]);
+  if(nopod)alerts.push(['r',`${nopod} delivered trip${nopod>1?'s have':' has'} no POD uploaded.`]);
+  if(toRev)alerts.push(['',`${toRev} receipt${toRev>1?'s':''} waiting for review in Reimbursements.`]);
+  if(pendN)alerts.push(['',`${pendN} delivered trip${pendN>1?'s are':' is'} not invoiced yet.`]);
   if(late.length)alerts.push(['r',`${late.length} scheduled trip${late.length>1?'s are':' is'} past date and not marked delivered.`]);
   const old=recv.filter(t=>days(t.date,td)>30);if(old.length)alerts.push(['r',`${old.length} trips unpaid by clients for over 30 days (${peso(old.reduce((s,t)=>s+billed(t),0))}).`]);
   if(pays.length)alerts.push(['',`${pays.length} trips to pay out to owners: ${peso(pays.reduce((s,t)=>s+ownerPay(t),0))}.`]);
@@ -475,14 +537,14 @@ function renderDispatch(){const d=S.dday,td=today();$('#dDate').value=d;
   $('#dNextList').innerHTML=nx.length?`<ul class="list">${nx.map(t=>tripLine(t).replace(`<span class="tm">${t.time?ftime(t.time):fdate(t.date)}</span>`,`<span class="tm">${fdate(t.date)}<br><small class="muted">${t.time?ftime(t.time):''}</small></span>`)).join('')}</ul>`:'<div class="empty">No trips booked for the next 7 days. Add one with + New trip.</div>';
   updBadges();}
 function tcard(t){const s=t.status||'Scheduled',nx=NEXT[s],late=isOpen(t)&&t.date<today();
-  return `<div class="tcard ${late?'late':''}"><div class="h"><b>${t.time?ftime(t.time):'No time set'}</b>${tPill(t)}</div><div><b style="font-size:14px">${esc(t.client)}</b>${t.account?` <small>· ${esc(t.account)}</small>`:''}</div><small>${esc(t.partner)} · ${esc(t.plate)} · ${esc(t.unitType||'')}${t.cargo==='Frozen'?' · Frozen':''}</small><small>${esc(t.route)}</small>${t.issue?`<small style="color:var(--red)">${esc(t.issue)}</small>`:''}
-  <div class="acts">${nx?`<button type="button" class="btn sm y" data-adv="${esc(t.id)}" data-to="${esc(nx)}">${nx==='Done'?'Mark delivered':'Mark '+nx.toLowerCase()}</button>`:''}${isOpen(t)?`<button type="button" class="btn sm" data-adv="${esc(t.id)}" data-to="Done with issue">Issue</button>`:''}<button type="button" class="btn sm" data-edit="trip" data-id="${esc(t.id)}">Edit</button></div></div>`;}
+  return `<div class="tcard ${late?'late':''}"><div class="h"><b>${t.time?ftime(t.time):'No time set'}</b>${tPill(t)}</div><div><b style="font-size:14px">${esc(t.client)}</b>${t.account?` <small>· ${esc(t.account)}</small>`:''}</div><small>${esc(t.partner)} · ${esc(t.plate)} · ${esc(t.unitType||'')}${t.cargo==='Frozen'?' · Frozen':''}</small><small>${esc(t.route)}</small><small>Driver: ${esc(t.driverName||'not assigned')}${t.lastStep?' · '+esc(t.lastStep)+' '+mapLink(t.lastLat,t.lastLng,'(map)'):''}</small>${isDone(t)?(hasPod(t)?'<small style="color:var(--green)">POD uploaded</small>':'<small style="color:var(--red)">POD missing</small>'):''}${t.issue?`<small style="color:var(--red)">${esc(t.issue)}</small>`:''}
+  <div class="acts">${nx?`<button type="button" class="btn sm y" data-adv="${esc(t.id)}" data-to="${esc(nx)}">${nx==='Done'?'Mark delivered':'Mark '+nx.toLowerCase()}</button>`:''}${isOpen(t)?`<button type="button" class="btn sm" data-adv="${esc(t.id)}" data-to="Done with issue">Issue</button>`:''}<button type="button" class="btn sm" data-rc="${esc(t.id)}">Receipts (${tripRc(t.id).length})</button><button type="button" class="btn sm" data-edit="trip" data-id="${esc(t.id)}">Edit</button></div></div>`;}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-adv]');if(!b)return;const to=b.dataset.to,t=S.trips.find(x=>x.id===b.dataset.adv);if(!t)return;
   const patch={status:to};if(to==='Done with issue'){openForm('trip',t.id,{status:'Done with issue'});setTimeout(()=>$('#f_issue')?.focus(),50);return;}
-  b.disabled=true;if(await save('trips',t.id,patch,true))toast(`${t.client}: ${to==='Done'?'delivered':to.toLowerCase()}`);b.disabled=false;});
+  b.disabled=true;if(await saveTrip(t.id,patch))toast(`${t.client}: ${to==='Done'?'delivered':to.toLowerCase()}`);b.disabled=false;});
 $('#dDate').addEventListener('change',e=>{if(e.target.value){S.dday=e.target.value;renderDispatch();}});
 $('#dPrev').onclick=()=>{S.dday=addD(S.dday,-1);renderDispatch();};$('#dNext').onclick=()=>{S.dday=addD(S.dday,1);renderDispatch();};$('#dToday').onclick=()=>{S.dday=today();renderDispatch();};
-function updBadges(){const l=lateTrips().length,t=S.trips.filter(x=>x.date===today()&&isOpen(x)).length,n=l+t;$('#bDisp').hidden=!n;$('#bDisp').textContent=n;
+function updBadges(){const pi=pendTrips().length+S.invoices.filter(overdue).length,re=S.receipts.filter(r=>r.status==='Submitted').length;$('#bInv').hidden=!pi;$('#bInv').textContent=pi;$('#bRe').hidden=!re;$('#bRe').textContent=re;const l=lateTrips().length,t=S.trips.filter(x=>x.date===today()&&isOpen(x)).length,n=l+t;$('#bDisp').hidden=!n;$('#bDisp').textContent=n;
   const mt=S.meetings.filter(x=>x.date===today()&&x.status!=='Cancelled').length;$('#bCal').hidden=!mt;$('#bCal').textContent=mt;}
 
 // ---------- calendar ----------
@@ -516,21 +578,21 @@ function filteredTrips(){const q=$('#tq').value.trim().toLowerCase(),m=$('#tm').
 const payPill=(t,f)=>t[f]?`<span class="pill ok">${fdate(t[f])}</span>`:isDone(t)?'<span class="pill due">Due</span>':'';
 let tripRows=[];
 function renderTrips(){const rows=filteredTrips();tripRows=rows;const lim=rows.slice(0,400),tb=rows.filter(isDone);
-  $('#tsum').innerHTML=`<span><b>${rows.length}</b> trips</span><span>Billed <b>${peso(tb.reduce((s,t)=>s+billed(t),0))}</b></span><span>Owner pay <b>${peso(tb.reduce((s,t)=>s+ownerPay(t),0))}</b></span><span>VEXP margin after EWT <b>${peso(tb.reduce((s,t)=>s+net(t),0))}</b></span>`;
-  $('#tripTable').innerHTML=rows.length?`<table class="stack"><thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all"></th><th>Date</th><th>Client</th><th>Partner</th><th>Route</th><th>Status</th><th class="r">Billed</th><th class="r">Owner pay</th><th class="r">VEXP</th><th>Billed on</th><th>Client paid</th><th>Owner paid</th></tr></thead><tbody>${lim.map(t=>`<tr>
+  $('#tsum').innerHTML=`<span><b>${rows.length}</b> trips</span><span data-fin>Billed <b>${peso(tb.reduce((s,t)=>s+billed(t),0))}</b></span><span data-fin>Owner pay <b>${peso(tb.reduce((s,t)=>s+ownerPay(t),0))}</b></span><span data-fin>VEXP margin after EWT <b>${peso(tb.reduce((s,t)=>s+net(t),0))}</b></span>`;
+  $('#tripTable').innerHTML=rows.length?`<table class="stack"><thead><tr><th><input type="checkbox" id="selAll" aria-label="Select all"></th><th>Date</th><th>Client</th><th>Partner</th><th>Route</th><th>Status</th><th>POD</th><th class="r" data-fin>Billed</th><th class="r" data-fin>Owner pay</th><th class="r" data-fin>VEXP</th><th data-fin>Billed on</th><th data-fin>Client paid</th><th data-fin>Owner paid</th></tr></thead><tbody>${lim.map(t=>`<tr>
     <td><input type="checkbox" data-sel="${esc(t.id)}" ${S.sel.has(t.id)?'checked':''} aria-label="Select trip"></td>
     <td><button type="button" class="link" data-edit="trip" data-id="${esc(t.id)}">${fdate(t.date)}</button>${t.time?`<br><small class="muted">${ftime(t.time)}</small>`:''}</td>
     <td>${esc(t.client)}${t.account?`<br><small class="muted">${esc(t.account)}</small>`:''}</td>
-    <td>${esc(t.partner)}<br><small class="muted">${esc(t.plate)} · ${esc(t.unitType)}</small></td>
+    <td>${esc(t.partner)}<br><small class="muted">${esc(t.plate)} · ${esc(t.driverName||t.unitType||'')}</small></td>
     <td style="max-width:280px">${esc(t.route)}${t.cargo==='Frozen'?' <span class="pill go">Frozen</span>':''}</td>
-    <td>${tPill(t)}</td><td class="r num">${peso(billed(t))}</td><td class="r num">${peso(ownerPay(t))}</td><td class="r num"><b>${peso(net(t))}</b></td>
-    <td>${t.billedDate?fdate(t.billedDate):(isDone(t)?'<span class="pill due">Not yet</span>':'')}</td><td>${payPill(t,'clientPaidDate')}</td><td>${payPill(t,'ownerPaidDate')}</td></tr>`).join('')}</tbody></table>${rows.length>400?`<p class="muted">Showing the newest 400 of ${rows.length}. Narrow the filters to see the rest.</p>`:''}`:'<div class="empty">No trips match these filters.</div>';
+    <td>${tPill(t)}</td><td><button type="button" class="btn sm" data-rc="${esc(t.id)}">${hasPod(t)?"✓ ":""}${tripRc(t.id).length}</button></td><td class="r num" data-fin>${peso(billed(t))}</td><td class="r num" data-fin>${peso(ownerPay(t))}</td><td class="r num" data-fin><b>${peso(net(t))}</b></td>
+    <td data-fin>${t.billedDate?fdate(t.billedDate):(isDone(t)?'<span class="pill due">Not yet</span>':'')}</td><td data-fin>${payPill(t,'clientPaidDate')}</td><td data-fin>${payPill(t,'ownerPaidDate')}</td></tr>`).join('')}</tbody></table>${rows.length>400?`<p class="muted">Showing the newest 400 of ${rows.length}. Narrow the filters to see the rest.</p>`:''}`:'<div class="empty">No trips match these filters.</div>';
   updBulk();}
 function updBulk(){$('#bulk').classList.toggle('on',S.sel.size>0);$('#bulkN').textContent=S.sel.size+' selected';if(!$('#bulkDate').value)$('#bulkDate').value=today();}
 $('#tripTable').addEventListener('change',e=>{const id=e.target.dataset.sel;if(id){e.target.checked?S.sel.add(id):S.sel.delete(id);updBulk();}if(e.target.id==='selAll'){tripRows.slice(0,400).forEach(t=>e.target.checked?S.sel.add(t.id):S.sel.delete(t.id));renderTrips();}});
 $('#bulkClear').onclick=()=>{S.sel.clear();renderTrips();};
 $$('[data-bulk]').forEach(b=>b.addEventListener('click',async()=>{const f=b.dataset.bulk,d=$('#bulkDate').value||today(),ids=[...S.sel];let ok=0;
-  for(const id of ids){toast(`Saving ${ok+1} of ${ids.length}…`);if(await save('trips',id,{[f]:d},true))ok++;else break;}toast(`${ok} trips updated`);S.sel.clear();renderTrips();}));
+  for(const id of ids){toast(`Saving ${ok+1} of ${ids.length}…`);if(await saveTrip(id,{[f]:d}))ok++;else break;}toast(`${ok} trips updated`);S.sel.clear();renderTrips();}));
 $('#copyCsv').addEventListener('click',async()=>{const H=['Date','Time','Client','Account','Partner','Plate','Unit','Cargo','Route','Status','Client rate','Reimbursement','Owner rate','Fee','Bond','Damage','Billed','Owner pay','VEXP margin after EWT','Billed on','Client paid','Owner paid'];
   const q=v=>/[",\n]/.test(String(v??''))?'"'+String(v).replace(/"/g,'""')+'"':(v??'');
   const csv=[H,...tripRows.map(t=>[t.date,t.time,t.client,t.account,t.partner,t.plate,t.unitType,t.cargo,t.route,t.status,t.clientRate,t.reimb,t.ownerRate,t.fee,t.bond,t.damage,billed(t),ownerPay(t),net(t).toFixed(2),t.billedDate,t.clientPaidDate,t.ownerPaidDate])].map(r=>r.map(q).join(',')).join('\n');
@@ -552,9 +614,9 @@ function renderPartners(){const m=S.month;const ps=[...S.partners].sort((a,b)=>(
   $('#pgrid').innerHTML=ps.length?ps.map(p=>{const all=S.trips.filter(t=>t.partner===p.name&&isDone(t)),mt=all.filter(t=>ym(t.date)===m),due=all.filter(t=>!t.ownerPaidDate),nxt=S.trips.filter(t=>t.partner===p.name&&isOpen(t)&&t.date>=today()).sort(byTime)[0];
     const plates=String(p.plates||'').split(',').map(s=>s.trim()).filter(Boolean),bond=all.reduce((s,t)=>s+num(t.bond),0)-num(p.bondReturned);
     return `<div class="card pcard ${p.active?'':'off'}"><div class="h"><div><h3>${esc(p.name)}</h3><div class="muted">${esc(plates.join(', '))} · ${esc(p.unitType)}</div></div><span class="pill ${p.active?'ok':''}">${p.active?'Active':'Inactive'}</span></div>
-    <div class="pstats"><div><b>${mt.length}</b><span>trips in ${mshort(m)}</span></div><div><b>${plates.length?Math.round(mt.length/plates.length):mt.length}</b><span>per unit (goal 18+)</span></div><div><b>${pk(due.reduce((s,t)=>s+ownerPay(t),0))}</b><span>payout due (${due.length})</span></div><div><b>${pk(bond)}</b><span>bond held</span></div></div>
+    <div class="pstats"><div><b>${mt.length}</b><span>trips in ${mshort(m)}</span></div><div><b>${plates.length?Math.round(mt.length/plates.length):mt.length}</b><span>per unit (goal 18+)</span></div><div data-fin><b>${pk(due.reduce((s,t)=>s+ownerPay(t),0))}</b><span>payout due (${due.length})</span></div><div data-fin><b>${pk(bond)}</b><span>bond held</span></div></div>
     <div class="muted" style="font-size:13px">${nxt?`Next trip: ${fdate(nxt.date)}${nxt.time?' '+ftime(nxt.time):''} · ${esc(nxt.client)}`:'No upcoming trips'}<br>${all.length} trips all-time · joined ${esc(fdate(p.joined))}${p.phone?' · '+esc(p.phone):''}</div>
-    <button type="button" class="btn sm" data-edit="partner" data-id="${esc(p.id)}">Edit partner</button></div>`}).join(''):'<div class="empty">No partners yet.</div>';}
+    <button type="button" class="btn sm" data-edit="partner" data-id="${esc(p.id)}" data-w="edit">Edit partner</button></div>`}).join(''):'<div class="empty">No partners yet.</div>';renderDrivers();}
 
 // ---------- money ----------
 function renderMoney(){const m=S.month,recv=recvTrips(),pays=payTrips(),inM=S.ledger.filter(l=>ym(l.date)===m);
@@ -571,7 +633,7 @@ function renderMoney(){const m=S.month,recv=recvTrips(),pays=payTrips(),inM=S.le
   $('#ledger').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Date</th><th>Description</th><th>Category</th><th class="r">Amount</th><th class="r">Balance</th></tr></thead><tbody>${rows.map(l=>`<tr><td>${fdate(l.date)}</td><td><button type="button" class="link" data-edit="entry" data-id="${esc(l.id)}">${esc(l.desc)}</button></td><td>${esc(l.category)}</td><td class="r num" style="color:${l.type==='in'?'var(--green)':'inherit'}">${l.type==='in'?'+':'−'}${peso(num(l.amount))}</td><td class="r num">${peso(l.bal)}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No cash entries this month.</div>';}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-payall]');if(!b)return;const p=b.dataset.payall,ts=payTrips().filter(t=>t.partner===p);
   if(!await ask(`Mark ${ts.length} trips paid to ${p} today?`,`Total ${peso(ts.reduce((s,t)=>s+ownerPay(t),0))}. Add the payout to the cash book too.`,'Mark paid'))return;
-  let n=0;for(const t of ts){toast(`Saving ${n+1} of ${ts.length}…`);if(await save('trips',t.id,{ownerPaidDate:today()},true))n++;else break;}toast(n+' trips marked paid');});
+  let n=0;for(const t of ts){toast(`Saving ${n+1} of ${ts.length}…`);if(await saveTrip(t.id,{ownerPaidDate:today()}))n++;else break;}toast(n+' trips marked paid');});
 
 // ---------- plan ----------
 function renderPlan(){const rows=PLAN.map(p=>{const tr=tripsIn(p.m);return{...p,act:tr.length,mar:tr.reduce((s,t)=>s+net(t),0),cst:opCost(p.m),sig:S.clients.filter(c=>c.signedDate&&ym(c.signedDate)>='2027-01'&&ym(c.signedDate)<=p.m).length,mt:clientMeetings(p.m).length}});
@@ -581,11 +643,11 @@ function renderPlan(){const rows=PLAN.map(p=>{const tr=tripsIn(p.m);return{...p,
   $('#planTable').innerHTML=`<table class="stack"><thead><tr><th>Month</th><th class="r">Trips target</th><th class="r">Actual</th><th>Progress</th><th class="r">Client meetings</th><th class="r">Clients signed (target)</th><th class="r">Margin target</th><th class="r">Actual margin</th><th class="r">Cost budget</th><th class="r">Actual costs</th></tr></thead><tbody>${rows.map(r=>{const pct=Math.min(100,Math.round(r.act/r.trips*100));
     return `<tr><td><b>${mlab(r.m)}</b></td><td class="r num">${r.trips}</td><td class="r num"><b>${r.act}</b></td><td style="min-width:120px"><div class="prog"><i style="width:${pct}%;background:${pct>=100?'var(--green)':'var(--y)'}"></i></div><small class="muted">${pct}%</small></td><td class="r num">${r.mt} / 10</td><td class="r num">${r.sig} (${r.clients})</td><td class="r num">${pk(r.trips*1471.5)}</td><td class="r num">${pk(r.mar)}</td><td class="r num">${pk(r.cost)}</td><td class="r num">${pk(r.cst)}</td></tr>`}).join('')}</tbody></table>`;}
 
-function render(){if(!S.view)return;syncSelects();({overview:renderOverview,dispatch:renderDispatch,calendar:renderCalendar,trips:renderTrips,clients:renderClients,partners:renderPartners,money:renderMoney,plan:renderPlan})[S.view]();updBadges();}
+function render(){if(role==='driver'){if(user)renderDriver();return;}if(!S.view)return;syncSelects();({invoices:renderInvoices,reimb:renderReimb,overview:renderOverview,dispatch:renderDispatch,calendar:renderCalendar,trips:renderTrips,clients:renderClients,partners:renderPartners,money:renderMoney,plan:renderPlan})[S.view]();updBadges();}
 
 // ---------- forms ----------
 const F={
-  trip:{col:'trips',title:'Trip',fields:[['date','Date','date'],['time','Pickup time','time'],['status','Status','select',TST],['client','Client','client'],['account','Account / branch','text'],['partner','Partner','partner'],['plate','Plate no.','text'],['unitType','Unit type','select',UNITS],['cargo','Cargo','select',['Dry','Frozen']],['route','Pickup and drop-offs','text','w'],['clientRate','Client rate (₱)','number'],['reimb','Reimbursement (₱)','number'],['ownerRate','Owner rate (₱)','number'],['fee','VEXP fee from owner (₱)','number'],['bond','Bond held (₱)','number'],['damage','Damage deduction (₱)','number'],['issue','Issue note','text'],['billedDate','Billed to client on','date'],['clientPaidDate','Client paid on','date'],['ownerPaidDate','Owner paid on','date'],['notes','Notes','textarea']],
+  trip:{col:'trips',title:'Trip',fields:[['date','Date','date'],['time','Pickup time','time'],['status','Status','select',TST],['client','Client','client'],['account','Account / branch','text'],['partner','Partner','partner'],['plate','Plate no.','text'],['driverEmail','Driver','driver'],['unitType','Unit type','select',UNITS],['cargo','Cargo','select',['Dry','Frozen']],['route','Pickup and drop-offs','text','w'],['clientRate','Client rate (₱)','number'],['reimb','Reimbursement (₱)','number'],['ownerRate','Owner rate (₱)','number'],['fee','VEXP fee from owner (₱)','number'],['bond','Bond held (₱)','number'],['damage','Damage deduction (₱)','number'],['driverNote','Note for the driver (gate pass, contact person)','text','w'],['issue','Issue note','text'],['billedDate','Billed to client on','date'],['clientPaidDate','Client paid on','date'],['ownerPaidDate','Owner paid on','date'],['notes','Notes','textarea']],
     blank:()=>({date:today(),time:'06:00',status:'Scheduled',client:S.clients.find(c=>c.stage==='Signed')?.name||'',partner:'',unitType:'L300',cargo:'Dry',clientRate:5175,reimb:0,ownerRate:4000,fee:400,bond:0,damage:0})},
   meeting:{col:'meetings',title:'Meeting',fields:[['title','Title','text','w'],['type','Type','select',MTYPES],['status','Status','select',['Planned','Done','Cancelled']],['date','Date','date'],['time','Start','time'],['endTime','End','time'],['client','Client or prospect','clientany'],['location','Place or link','text'],['attendees','Who attends','text'],['notes','Agenda and outcome','textarea']],
     blank:()=>({date:today(),time:'10:00',endTime:'11:00',type:'Client meeting',status:'Planned'})},
@@ -593,27 +655,32 @@ const F={
     blank:()=>({stage:'Lead',segment:SEGS[0],createdAt:today(),termsDays:15})},
   partner:{col:'partners',title:'Partner',fields:[['name','Owner name','text'],['plates','Plate no(s), comma-separated','text'],['unitType','Unit type','select',UNITS],['phone','Phone','text'],['joined','Joined','date'],['active','Status','bool'],['bondReturned','Bond returned (₱)','number'],['notes','Notes','textarea']],
     blank:()=>({unitType:'L300',joined:today(),active:true,bondReturned:0})},
+  driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Works for (partner)','partner'],['plate','Usual plate no.','text'],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true})},
   entry:{col:'ledger',title:'Cash entry',fields:[['date','Date','date'],['type','In or out','select',['out','in']],['category','Category','select',[...new Set([...COUT,...CIN])]],['amount','Amount (₱)','number'],['desc','Description','text','w']],
     blank:()=>({date:today(),type:'out',category:'Transport & tolls'})}};
 let modal=null;
 function openForm(kind,id,vals){const def=F[kind],rec=id?(S[def.col].find(x=>x.id===id)||{}):def.blank(),v={...rec,...(vals||{})};modal={kind,id};
   const opt=(arr,cur)=>arr.map(o=>`<option ${String(o)===String(cur)?'selected':''}>${esc(o)}</option>`).join('');
   const names=t=>[...new Set([...(t==='client'?S.clients.filter(x=>!['Lost','Ended'].includes(x.stage)||x.name===v.client).map(x=>x.name):t==='clientany'?S.clients.map(x=>x.name):S.partners.filter(p=>p.active||p.name===v.partner).map(p=>p.name)),v[t==='clientany'?'client':t]].filter(Boolean))];
-  $('#dform').innerHTML=`<h2>${id?'Edit':'New'} ${def.title.toLowerCase()}</h2><div class="fgrid">${def.fields.map(([k,l,t,x])=>{const val=v[k]??'';
-    const inp=t==='select'?`<select id="f_${k}">${opt(x,val)}</select>`:t==='client'||t==='partner'||t==='clientany'?`<select id="f_${k}"><option value="">${t==='clientany'?'None':'Choose…'}</option>${opt(names(t),val)}</select>`:t==='bool'?`<select id="f_${k}"><option value="1" ${val!==false?'selected':''}>Active</option><option value="0" ${val===false?'selected':''}>Inactive</option></select>`:t==='textarea'?`<textarea id="f_${k}" rows="3">${esc(val)}</textarea>`:`<input id="f_${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}">`;
-    return `<label class="${x==='w'||t==='textarea'?'w':''}">${esc(l)}${inp}</label>`}).join('')}</div>${kind==='trip'?'<div class="prev" id="tprev"></div>':''}
-    <div class="dacts">${id?`<button type="button" class="btn del" id="fdel">Delete</button>`:''}${id&&kind!=='entry'&&kind!=='client'&&kind!=='partner'?'<button type="button" class="btn" id="fdup">Duplicate</button>':''}<span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="submit" class="btn y" id="fsave">Save</button></div>`;
-  if(kind==='trip'){const pv=()=>{const t=collect();$('#tprev').innerHTML=`<span>Billed <b>${peso(billed(t))}</b></span><span>Owner gets <b>${peso(ownerPay(t))}</b></span><span>VEXP keeps <b>${peso(gross(t))}</b> (${peso(net(t))} after EWT)</span>`};pv();$('#dform').oninput=pv;
-    $('#f_partner').onchange=()=>{const p=S.partners.find(x=>x.name===$('#f_partner').value);if(p){$('#f_plate').value=String(p.plates||'').split(',')[0].trim();$('#f_unitType').value=p.unitType||'L300';}pv();};}
+  const fields=def.fields.filter(([k])=>isEd()||!MONEY.includes(k));
+  $('#dform').innerHTML=`<h2>${id?'Edit':'New'} ${def.title.toLowerCase()}</h2><div class="fgrid">${fields.map(([k,l,t,x])=>{const val=v[k]??'';
+    const inp=t==='driver'?`<select id="f_${k}"><option value="">Not assigned yet</option>${S.drivers.filter(d=>d.active!==false||d.email===val).map(d=>`<option value="${esc(d.email)}" ${d.email===val?'selected':''}>${esc(d.name)}${d.partner?' · '+esc(d.partner):''}</option>`).join('')}</select>`:t==='select'?`<select id="f_${k}">${opt(x,val)}</select>`:t==='client'||t==='partner'||t==='clientany'?`<select id="f_${k}"><option value="">${t==='clientany'?'None':'Choose…'}</option>${opt(names(t),val)}</select>`:t==='bool'?`<select id="f_${k}"><option value="1" ${val!==false?'selected':''}>Active</option><option value="0" ${val===false?'selected':''}>Inactive</option></select>`:t==='textarea'?`<textarea id="f_${k}" rows="3">${esc(val)}</textarea>`:`<input id="f_${k}" type="${t}" ${t==='number'?'step="any" inputmode="decimal"':''} value="${esc(val)}">`;
+    return `<label class="${x==='w'||t==='textarea'?'w':''}">${esc(l)}${inp}</label>`}).join('')}</div>${kind==='trip'&&isEd()?'<div class="prev" id="tprev"></div>':''}${kind==='trip'&&id?`<button type="button" class="btn sm" data-rc="${esc(id)}" style="margin-top:10px">Receipts and GPS (${tripRc(id).length})</button>`:''}
+    <div class="dacts">${id?`<button type="button" class="btn del" id="fdel">Delete</button>`:''}${id&&kind!=='entry'&&kind!=='client'&&kind!=='partner'&&kind!=='driver'?'<button type="button" class="btn" id="fdup">Duplicate</button>':''}<span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="submit" class="btn y" id="fsave">Save</button></div>`;
+  if(kind==='trip'){const pv=()=>{if(!$('#tprev'))return;const t=collect();$('#tprev').innerHTML=`<span>Billed <b>${peso(billed(t))}</b></span><span>Owner gets <b>${peso(ownerPay(t))}</b></span><span>VEXP keeps <b>${peso(gross(t))}</b> (${peso(net(t))} after EWT)</span>`};pv();$('#dform').oninput=pv;
+    $('#f_partner').onchange=()=>{const p=S.partners.find(x=>x.name===$('#f_partner').value);if(p){$('#f_plate').value=String(p.plates||'').split(',')[0].trim();$('#f_unitType').value=p.unitType||'L300';const d=S.drivers.find(x=>x.partner===p.name&&x.active!==false);if(d&&!$('#f_driverEmail').value){$('#f_driverEmail').value=d.email;if(d.plate)$('#f_plate').value=d.plate;}}pv();};
+    $('#f_driverEmail').onchange=()=>{const d=S.drivers.find(x=>x.email===$('#f_driverEmail').value);if(d?.plate)$('#f_plate').value=d.plate;if(d?.partner&&!$('#f_partner').value)$('#f_partner').value=d.partner;};}
   else $('#dform').oninput=null;
   if(kind==='meeting')$('#f_client').onchange=()=>{const t=$('#f_title');if(!t.value&&$('#f_client').value)t.value='Meeting with '+$('#f_client').value;};
   $('#fcancel').onclick=()=>$('#dlg').close();
   if($('#fdel'))$('#fdel').onclick=async()=>{if(await ask('Delete this '+def.title.toLowerCase()+'?','This cannot be undone.','Delete'))await remove(def.col,id);};
-  if($('#fdup'))$('#fdup').onclick=()=>{const t=collect();if(kind==='trip'){['billedDate','clientPaidDate','ownerPaidDate','issue'].forEach(k=>t[k]='');t.status='Scheduled';}else t.status='Planned';t.date=addD(t.date||today(),kind==='trip'?1:7);openForm(kind,null,t);};
+  if($('#fdup'))$('#fdup').onclick=()=>{const t=collect();if(kind==='trip'){['billedDate','clientPaidDate','ownerPaidDate','issue','invoiceId'].forEach(k=>t[k]='');t.status='Scheduled';}else t.status='Planned';t.date=addD(t.date||today(),kind==='trip'?1:7);openForm(kind,null,t);};
   if(!$('#dlg').open)$('#dlg').showModal();}
 function collect(){const o={};F[modal.kind].fields.forEach(([k,,t])=>{const e=$('#f_'+k);if(!e)return;o[k]=t==='number'?num(e.value):t==='bool'?e.value==='1':e.value.trim();});return o;}
 $('#dform').addEventListener('submit',async e=>{e.preventDefault();const def=F[modal.kind],o=collect(),k=modal.kind;
   if(k==='trip'&&(!o.date||!o.client||!o.partner))return toast('Date, client and partner are needed');
+  if(k==='trip')o.driverName=S.drivers.find(d=>d.email===o.driverEmail)?.name||'';
+  if(k==='driver'&&(!o.name||!o.email))return toast('Add the name and login email');if(k==='driver')o.email=o.email.toLowerCase();
   if(k==='meeting'&&(!o.title||!o.date))return toast('Add a title and date');
   if(k==='client'&&!o.name)return toast('Add the company name');
   if(k==='partner'&&!o.name)return toast('Add the owner name');
@@ -621,7 +688,7 @@ $('#dform').addEventListener('submit',async e=>{e.preventDefault();const def=F[m
   if(k==='client'&&o.stage==='Signed'&&!o.signedDate)o.signedDate=today();
   const old=modal.id?S[def.col].find(x=>x.id===modal.id):null,rec={...(old||def.blank()),...o};delete rec.id;
   const id=modal.id||(def.col.slice(0,1)+Date.now().toString(36)+Math.random().toString(36).slice(2,6));
-  $('#fsave').disabled=true;if(await save(def.col,id,rec)){$('#dlg').close();toast('Saved');}else $('#fsave').disabled=false;});
+  $('#fsave').disabled=true;if(await (def.col==='trips'?saveTrip(id,rec,!modal.id):save(def.col,id,rec))){$('#dlg').close();toast('Saved');}else $('#fsave').disabled=false;});
 $('#dlg').addEventListener('close',()=>{modal=null;});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(b)openForm(b.dataset.edit,b.dataset.id);});
 $('#addTrip').onclick=()=>openForm('trip',null,S.view==='dispatch'?{date:S.dday}:S.view==='calendar'?{date:S.cday}:null);
@@ -630,21 +697,223 @@ $('#addClient').onclick=()=>openForm('client');$('#addPartner').onclick=()=>open
 function ask(title,body,yes){return new Promise(res=>{const d=document.createElement('dialog');d.innerHTML=`<form method="dialog"><h2>${esc(title)}</h2><p>${esc(body)}</p><div class="dacts"><span class="sp"></span><button class="btn" value="no">Cancel</button><button class="btn y" value="yes">${esc(yes)}</button></div></form>`;document.body.append(d);d.addEventListener('close',()=>{res(d.returnValue==='yes');d.remove();});d.showModal();});}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2600);}
 
+// ---------- receipts (photos + GPS) ----------
+const getLoc=()=>new Promise(res=>{if(!navigator.geolocation)return res(null);navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(6),lng:+p.coords.longitude.toFixed(6),acc:Math.round(p.coords.accuracy)}),()=>res(null),{enableHighAccuracy:true,timeout:12000,maximumAge:60000});});
+async function shrink(file){try{const bmp=await createImageBitmap(file),k=Math.min(1,1600/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);
+  const b=await new Promise(r=>c.toBlob(r,'image/jpeg',0.72));return b?{blob:b,ext:'jpg',type:'image/jpeg'}:null;}catch{return null;}}
+async function uploadReceipt(trip,kind,amount,file,note){
+  const loc=await getLoc(),sm=await shrink(file),blob=sm?sm.blob:file,ext=sm?sm.ext:((file.name.split('.').pop()||'bin').toLowerCase().replace(/[^a-z0-9]/g,'')||'bin');
+  const id=(crypto.randomUUID?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2)),path=`${trip.id}/${id}.${ext}`;
+  const up=await sb.storage.from('receipts').upload(path,blob,{contentType:sm?sm.type:(file.type||'application/octet-stream'),upsert:false});if(up.error)throw up.error;
+  const data={tripId:trip.id,kind,amount:kind==='POD'?0:num(amount),path,note:note||'',lat:loc?.lat??null,lng:loc?.lng??null,acc:loc?.acc??null,at:new Date().toISOString(),by:user.email,status:kind==='POD'?'Received':'Submitted'};
+  const {error}=await sb.from('receipts').insert({id,data,updated_by:user.email});if(error)throw error;
+  S.receipts=[...S.receipts.filter(x=>x.id!==id),{...data,id}];return loc;}
+async function viewPhoto(path){const {data,error}=await sb.storage.from('receipts').createSignedUrl(path,600);if(error)return toast('Could not open the photo');
+  const d=document.createElement('dialog');d.innerHTML=`<form method="dialog" style="padding:12px"><img src="${esc(data.signedUrl)}" alt="Receipt photo" style="max-width:100%;max-height:75vh;display:block;margin:auto;border-radius:10px"><div class="dacts"><a class="btn" href="${esc(data.signedUrl)}" target="_blank" rel="noopener">Open full size</a><span class="sp"></span><button class="btn y" value="x">Close</button></div></form>`;document.body.append(d);d.addEventListener('close',()=>d.remove());d.showModal();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-photo]');if(b){e.preventDefault();viewPhoto(b.dataset.photo);}});
+const rcRow=r=>`<div class="rrow"><span><b>${esc(r.kind)}</b>${r.kind!=='POD'?' · '+peso(num(r.amount)):''}<br><small class="muted">${fdate(ym(r.at)?r.at.slice(0,10):'')} ${r.at?ftime(r.at.slice(11,16)):''} · ${esc(r.status||'')}${r.lat!=null?' · '+mapLink(r.lat,r.lng,'location'):''}</small></span><button type="button" class="btn sm" data-photo="${esc(r.path)}">Photo</button></div>`;
+function openReceipts(tripId){const t=S.trips.find(x=>x.id===tripId);if(!t)return;const rs=tripRc(t.id).sort((a,b)=>String(a.at).localeCompare(String(b.at))),ev=S.trip_events.filter(x=>x.tripId===t.id).sort((a,b)=>String(a.at).localeCompare(String(b.at)));
+  modal={kind:'rc',id:tripId};
+  $('#dform').innerHTML=`<h2>Receipts and GPS · ${esc(fdate(t.date))}</h2><p class="muted" style="margin:-8px 0 12px">${esc(t.client)}${t.account?' · '+esc(t.account):''} · ${esc(t.partner)} ${esc(t.plate)} · Driver: ${esc(t.driverName||'not assigned')}</p>
+   <h3 style="font-size:15px">Steps</h3>${ev.length?`<ul class="list">${ev.map(x=>`<li><span class="tm">${esc(ftime(String(x.at).slice(11,16)))}</span><div style="flex:1">${esc(x.step)}${x.note?' · '+esc(x.note):''}<br><small class="muted">${esc(fdate(String(x.at).slice(0,10)))} · ${esc(x.by)} ${x.lat!=null?'· '+mapLink(x.lat,x.lng,'see on map'):'· no GPS'}</small></div></li>`).join('')}</ul>`:'<div class="muted" style="padding:6px 0">No driver steps yet.</div>'}
+   <h3 style="font-size:15px;margin-top:12px">Receipts</h3><div class="rlist">${rs.length?rs.map(rcRow).join(''):'<div class="muted">None uploaded yet.</div>'}</div>
+   ${disp()?`<h3 style="font-size:15px;margin-top:14px">Upload a receipt</h3><div class="fgrid"><label>Item<select id="rcKind">${RK.map(k=>`<option>${k}</option>`).join('')}</select></label><label>Amount (₱)<input id="rcAmt" type="number" step="any" inputmode="decimal"></label><label class="w">Photo<input id="rcFile" type="file" accept="image/*" capture="environment"></label></div>`:''}
+   <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Close</button>${disp()?'<button type="button" class="btn y" id="rcUp">Upload</button>':''}</div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();
+  if($('#rcUp'))$('#rcUp').onclick=async()=>{const f=$('#rcFile').files[0];if(!f)return toast('Choose a photo first');$('#rcUp').disabled=true;toast('Uploading…');
+    try{await uploadReceipt(t,$('#rcKind').value,$('#rcAmt').value,f);toast('Receipt uploaded');openReceipts(t.id);render();}catch(err){toast('Upload failed: '+(err.message||err));$('#rcUp').disabled=false;}};
+  if(!$('#dlg').open)$('#dlg').showModal();}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rc]');if(b)openReceipts(b.dataset.rc);});
+
+// ---------- reimbursements ----------
+async function setReceiptStatus(r,st){const ok=await save('receipts',r.id,{...r,status:st});if(!ok)return;
+  const rs=tripRc(r.tripId).map(x=>x.id===r.id?{...x,status:st}:x).filter(x=>x.kind!=='POD'&&['Approved','Billed','Paid to owner'].includes(x.status));
+  if(isEd())await saveTrip(r.tripId,{reimb:rs.reduce((s,x)=>s+num(x.amount),0)});toast(`${r.kind}: ${st}`);}
+function renderReimb(){fillSelect($('#rKind'),[['','All items'],...RK.filter(k=>k!=='POD').map(k=>[k,k])]);
+  const st=$('#rStat').value,kd=$('#rKind').value,all=S.receipts.filter(r=>r.kind!=='POD');
+  const sum=s=>all.filter(r=>r.status===s).reduce((a,r)=>a+num(r.amount),0),cnt=s=>all.filter(r=>r.status===s).length;
+  $('#rkpi').innerHTML=kpi('alert','To review',cnt('Submitted'),peso(sum('Submitted')),'hero')+kpi('check','Approved, not billed',cnt('Approved'),peso(sum('Approved')))+kpi('in','Billed to clients',cnt('Billed'),peso(sum('Billed')))+kpi('out','Paid to owners',cnt('Paid to owner'),peso(sum('Paid to owner')));
+  const rows=all.filter(r=>(!st||r.status===st)&&(!kd||r.kind===kd)).sort((a,b)=>String(b.at).localeCompare(String(a.at)));
+  $('#rList').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Uploaded</th><th>Trip</th><th>Partner / driver</th><th>Item</th><th class="r">Amount</th><th>Photo</th><th>Status</th></tr></thead><tbody>${rows.slice(0,300).map(r=>{const t=S.trips.find(x=>x.id===r.tripId)||{};
+    return `<tr><td>${esc(fdate(String(r.at).slice(0,10)))}<br><small class="muted">${esc(r.by)}</small></td><td><button type="button" class="link" data-rc="${esc(r.tripId)}">${esc(fdate(t.date))} · ${esc(t.client||'')}</button><br><small class="muted">${esc(t.account||'')}</small></td><td>${esc(t.partner||'')}<br><small class="muted">${esc(t.driverName||'')}</small></td><td>${esc(r.kind)}${r.note?'<br><small class="muted">'+esc(r.note)+'</small>':''}</td><td class="r num"><b>${peso(num(r.amount))}</b></td><td><button type="button" class="btn sm" data-photo="${esc(r.path)}">View</button></td>
+    <td>${isEd()?`<select data-rst="${esc(r.id)}" aria-label="Receipt status">${RST.map(s=>`<option ${s===r.status?'selected':''}>${s}</option>`).join('')}</select>`:esc(r.status)}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">No receipts match.</div>';
+  const nopod=S.trips.filter(t=>isDone(t)&&!t.source&&!hasPod(t)).sort((a,b)=>b.date.localeCompare(a.date));
+  $('#rPod').innerHTML=nopod.length?`<ul class="list">${nopod.slice(0,40).map(t=>`<li><span class="tm">${fdate(t.date)}</span><div style="flex:1"><button type="button" class="link" data-rc="${esc(t.id)}">${esc(t.client)}${t.account?' · '+esc(t.account):''}</button><br><small class="muted">${esc(t.partner)} · ${esc(t.plate)} · ${esc(t.driverName||'no driver')}</small></div><span class="pill bad">No POD</span></li>`).join('')}</ul>`:'<div class="empty">Every delivered trip has a POD.</div>';}
+$('#rList').addEventListener('change',e=>{const id=e.target.dataset.rst;if(!id)return;const r=S.receipts.find(x=>x.id===id);if(r)setReceiptStatus(r,e.target.value);});
+['#rStat','#rKind'].forEach(s=>$(s).addEventListener('input',renderReimb));
+
+// ---------- invoices ----------
+const invNet=i=>num(i.total)-num(i.ewt);
+const pendTrips=()=>S.trips.filter(t=>isDone(t)&&!t.invoiceId&&!t.billedDate);
+const overdue=i=>i.status==='Sent'&&i.due&&i.due<today();
+function nextInvNo(){const y=today().slice(0,4),n=Math.max(0,...S.invoices.map(i=>String(i.no||'')).filter(x=>x.startsWith('VEXP-'+y+'-')).map(x=>+x.split('-')[2]||0));return `VEXP-${y}-${String(n+1).padStart(4,'0')}`;}
+function renderInvoices(){const pend=pendTrips(),open=S.invoices.filter(i=>i.status!=='Paid'),od=open.filter(overdue),pm=S.invoices.filter(i=>i.status==='Paid'&&ym(i.paidDate)===ym(today()));
+  $('#ikpi').innerHTML=kpi('alert','Not invoiced yet',pend.length+' trips',peso(pend.reduce((s,t)=>s+billed(t),0)),'hero')+kpi('peso','Unpaid invoices',open.length,peso(open.reduce((s,i)=>s+num(i.total),0)))+kpi('cal','Overdue',od.length,peso(od.reduce((s,i)=>s+num(i.total),0)))+kpi('check','Paid this month',pm.length,peso(pm.reduce((s,i)=>s+invNet(i),0)));
+  const g=groupSum(pend,t=>t.client,t=>billed(t));
+  $('#iPend').innerHTML=g.length?`<table class="stack"><thead><tr><th>Client</th><th class="r">Trips</th><th>Dates</th><th class="r">Amount</th><th>POD</th><th></th></tr></thead><tbody>${g.map(([c,v])=>{const ts=pend.filter(t=>t.client===c).sort((a,b)=>a.date.localeCompare(b.date)),np=ts.filter(t=>!hasPod(t)).length;
+    return `<tr><td><b>${esc(c)}</b></td><td class="r num">${ts.length}</td><td>${fdate(ts[0].date)} to ${fdate(ts.at(-1).date)}</td><td class="r num"><b>${peso(v)}</b></td><td>${np?`<span class="pill bad">${np} missing</span>`:'<span class="pill ok">Complete</span>'}</td><td class="r">${isEd()?`<button type="button" class="btn sm y" data-newinv="${esc(c)}">Create invoice</button>`:''}</td></tr>`}).join('')}</tbody></table>`:'<div class="empty">Every delivered trip is invoiced.</div>';
+  const st=$('#iStat').value,rows=S.invoices.filter(i=>st==='open'?i.status!=='Paid':!st||i.status===st).sort((a,b)=>String(b.no).localeCompare(String(a.no)));
+  $('#iList').innerHTML=rows.length?`<table class="stack"><thead><tr><th>Invoice</th><th>Client</th><th>Period</th><th class="r">Trips</th><th class="r">Total</th><th class="r">Expected (less 2% EWT)</th><th>Due</th><th>Status</th><th></th></tr></thead><tbody>${rows.map(i=>`<tr><td><b>${esc(i.no)}</b><br><small class="muted">${fdate(i.date)}</small></td><td>${esc(i.client)}</td><td>${fdate(i.from)} to ${fdate(i.to)}</td><td class="r num">${(i.tripIds||[]).length}</td><td class="r num"><b>${peso(num(i.total))}</b></td><td class="r num">${peso(invNet(i))}</td><td>${fdate(i.due)}${overdue(i)?' <span class="pill bad">Overdue</span>':''}</td>
+    <td><span class="pill ${i.status==='Paid'?'ok':i.status==='Sent'?'go':'due'}">${esc(i.status)}</span>${i.paidDate?'<br><small class="muted">'+fdate(i.paidDate)+'</small>':''}</td><td class="r" style="white-space:nowrap"><button type="button" class="btn sm" data-printinv="${esc(i.id)}">Print</button> ${isEd()&&i.status==='Draft'?`<button type="button" class="btn sm" data-invsent="${esc(i.id)}">Mark sent</button>`:''} ${isEd()&&i.status!=='Paid'?`<button type="button" class="btn sm y" data-invpaid="${esc(i.id)}">Mark paid</button>`:''} ${isEd()&&i.status!=='Paid'?`<button type="button" class="btn sm del" data-invdel="${esc(i.id)}">Delete</button>`:''}</td></tr>`).join('')}</tbody></table>`:'<div class="empty">No invoices here yet.</div>';}
+$('#iStat').addEventListener('input',renderInvoices);
+function invCalc(ts){const rates=ts.reduce((s,t)=>s+num(t.clientRate),0),reimb=ts.reduce((s,t)=>s+num(t.reimb),0),total=rates+reimb;return{rates,reimb,total,ewt:Math.round(total*0.02*100)/100};}
+function openNewInvoice(client){const ts=pendTrips().filter(t=>t.client===client).sort((a,b)=>a.date.localeCompare(b.date)),c=S.clients.find(x=>x.name===client),terms=num(c?.termsDays)||30;
+  modal={kind:'inv'};
+  $('#dform').innerHTML=`<h2>New invoice · ${esc(client)}</h2><div class="fgrid"><label>Invoice no.<input id="inNo" value="${esc(nextInvNo())}"></label><label>Invoice date<input id="inDate" type="date" value="${today()}"></label><label>Due date<input id="inDue" type="date" value="${addD(today(),terms)}"></label><label class="w">Notes on the invoice<input id="inNote" placeholder="e.g. PO number, account"></label></div>
+   <div class="scroll" style="margin-top:12px;max-height:300px;overflow:auto"><table><thead><tr><th><input type="checkbox" id="inAll" checked aria-label="Select all trips"></th><th>Date</th><th>Account / route</th><th class="r">Rate</th><th class="r">Reimb.</th><th>POD</th></tr></thead><tbody>${ts.map(t=>`<tr><td><input type="checkbox" data-int="${esc(t.id)}" checked aria-label="Include trip"></td><td>${fdate(t.date)}</td><td>${esc(t.account||'')}<br><small class="muted">${esc(t.plate)} · ${esc(t.route)}</small></td><td class="r num">${peso(num(t.clientRate))}</td><td class="r num">${peso(num(t.reimb))}</td><td>${hasPod(t)?'<span class="pill ok">Yes</span>':'<span class="pill bad">No</span>'}</td></tr>`).join('')}</tbody></table></div>
+   <div class="prev" id="inTot"></div><div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="inSave">Create invoice</button></div>`;
+  const sel=()=>ts.filter(t=>$(`[data-int="${CSS.escape(t.id)}"]`)?.checked),tot=()=>{const x=invCalc(sel());$('#inTot').innerHTML=`<span>${sel().length} trips</span><span>Rates <b>${peso(x.rates)}</b></span><span>Reimbursements <b>${peso(x.reimb)}</b></span><span>Total <b>${peso(x.total)}</b></span><span>Less 2% EWT ${peso(x.ewt)} · expected <b>${peso(x.total-x.ewt)}</b></span>`};tot();
+  $('#dform').oninput=e=>{if(e.target.id==='inAll')$$('[data-int]').forEach(c=>c.checked=e.target.checked);tot();};
+  $('#fcancel').onclick=()=>$('#dlg').close();
+  $('#inSave').onclick=async()=>{const s=sel();if(!s.length)return toast('Pick at least one trip');const x=invCalc(s),id='i'+Date.now().toString(36),d=$('#inDate').value||today();
+    const inv={no:$('#inNo').value.trim()||nextInvNo(),client,date:d,due:$('#inDue').value,from:s[0].date,to:s.at(-1).date,tripIds:s.map(t=>t.id),rates:x.rates,reimb:x.reimb,total:x.total,ewt:x.ewt,status:'Draft',notes:$('#inNote').value.trim()};
+    $('#inSave').disabled=true;if(!await save('invoices',id,inv)){$('#inSave').disabled=false;return;}
+    let n=0;for(const t of s){toast(`Linking trips ${++n} of ${s.length}…`);if(!await saveTrip(t.id,{invoiceId:id,billedDate:d}))break;}
+    for(const r of S.receipts.filter(r=>inv.tripIds.includes(r.tripId)&&r.status==='Approved'))await save('receipts',r.id,{...r,status:'Billed'});
+    $('#dlg').close();toast(`Invoice ${inv.no} created`);printInvoice(id);};
+  if(!$('#dlg').open)$('#dlg').showModal();}
+function printInvoice(id){const i=S.invoices.find(x=>x.id===id);if(!i)return;const ts=S.trips.filter(t=>(i.tripIds||[]).includes(t.id)).sort((a,b)=>a.date.localeCompare(b.date)),c=S.clients.find(x=>x.name===i.client)||{};
+  $('#print').innerHTML=`<div style="display:flex;justify-content:space-between;align-items:flex-start"><img src="logo.png" alt="VEXP" style="height:34px"><div style="text-align:right"><b style="font-size:18px">BILLING STATEMENT</b><br>${esc(i.no)}<br>Date: ${esc(i.date)}<br>Due: ${esc(i.due||'')}</div></div>
+   <p style="margin:16px 0"><b>Bill to:</b> ${esc(i.client)}${c.contact?'<br>Attn: '+esc(c.contact):''}<br>Period: ${esc(i.from)} to ${esc(i.to)}${i.notes?'<br>'+esc(i.notes):''}</p>
+   <table><thead><tr><th>Date</th><th>Account</th><th>Plate</th><th>Route</th><th class="r">Rate</th><th class="r">Reimb.</th><th class="r">Amount</th></tr></thead><tbody>${ts.map(t=>`<tr><td>${esc(t.date)}</td><td>${esc(t.account||'')}</td><td>${esc(t.plate)}</td><td>${esc(t.route)}</td><td class="r">${peso(num(t.clientRate))}</td><td class="r">${peso(num(t.reimb))}</td><td class="r">${peso(billed(t))}</td></tr>`).join('')}</tbody></table>
+   <table style="width:auto;margin:14px 0 0 auto"><tr><td>Trips</td><td class="r">${ts.length}</td></tr><tr><td>Rates</td><td class="r">${peso(num(i.rates))}</td></tr><tr><td>Reimbursements</td><td class="r">${peso(num(i.reimb))}</td></tr><tr><td><b>Total due</b></td><td class="r"><b>${peso(num(i.total))}</b></td></tr><tr><td>Less 2% EWT (with BIR Form 2307)</td><td class="r">${peso(num(i.ewt))}</td></tr><tr><td><b>Net payment</b></td><td class="r"><b>${peso(invNet(i))}</b></td></tr></table>
+   <p style="margin-top:24px;font-size:11px">VEXP Prime Logistics · Luzon-wide · 0908-379-2863<br>This statement lists the trips and amounts billed. VEXP's BIR-registered invoice is issued separately.</p>`;
+  setTimeout(()=>window.print(),300);}
+document.addEventListener('click',async e=>{const n=e.target.closest('[data-newinv]'),p=e.target.closest('[data-printinv]'),s=e.target.closest('[data-invsent]'),pd=e.target.closest('[data-invpaid]'),dl=e.target.closest('[data-invdel]');
+  if(n)openNewInvoice(n.dataset.newinv);if(p)printInvoice(p.dataset.printinv);
+  if(s){const i=S.invoices.find(x=>x.id===s.dataset.invsent);if(i&&await save('invoices',i.id,{...i,status:'Sent',sentDate:today()}))toast(i.no+' marked sent');}
+  if(pd)openInvPaid(pd.dataset.invpaid);
+  if(dl){const i=S.invoices.find(x=>x.id===dl.dataset.invdel);if(!i||!await ask(`Delete invoice ${i.no}?`,'Its trips go back to "not invoiced".','Delete'))return;
+    for(const id of i.tripIds||[])await saveTrip(id,{invoiceId:'',billedDate:''});const {error}=await sb.from('invoices').delete().eq('id',i.id);if(error)return toast(error.message);S.invoices=S.invoices.filter(x=>x.id!==i.id);render();toast('Invoice deleted');}});
+function openInvPaid(id,pre){const i=S.invoices.find(x=>x.id===id);if(!i)return;modal={kind:'invpaid'};
+  $('#dform').innerHTML=`<h2>Mark ${esc(i.no)} paid</h2><div class="fgrid"><label>Date paid<input id="ipDate" type="date" value="${esc(pre?.date||today())}"></label><label>Amount received (₱)<input id="ipAmt" type="number" step="any" value="${esc(pre?.amount??invNet(i).toFixed(2))}"></label><label class="w"><span><input type="checkbox" id="ipLedger" ${pre?.noLedger?'':'checked'}> Also add this payment to the cash book</span></label></div>
+   <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="ipSave">Mark paid</button></div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();
+  $('#ipSave').onclick=async()=>{const d=$('#ipDate').value||today(),amt=num($('#ipAmt').value);$('#ipSave').disabled=true;
+    if(!await save('invoices',i.id,{...i,status:'Paid',paidDate:d,paidAmount:amt})){$('#ipSave').disabled=false;return;}
+    let n=0;for(const tid of i.tripIds||[]){toast(`Updating trips ${++n}…`);await saveTrip(tid,{clientPaidDate:d});}
+    if($('#ipLedger').checked)await save('ledger','l'+Date.now().toString(36),{date:d,type:'in',category:'Client payment',desc:`${i.client} payment for ${i.no}`,amount:amt});
+    if(pre?.bankId)await save('bank_txns',pre.bankId,pre.bankRow);
+    $('#dlg').close();toast(i.no+' marked paid');};
+  if(!$('#dlg').open)$('#dlg').showModal();}
+
+// ---------- bank statement import ----------
+function loadScript(src){return new Promise((res,rej)=>{if(window.XLSX)return res();const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('Could not load the Excel reader'));document.head.append(s);});}
+const hashStr=s=>{let h=5381;for(const c of s)h=((h<<5)+h+c.charCodeAt(0))|0;return 'b'+(h>>>0).toString(36);};
+function toISO(v){if(v instanceof Date&&!isNaN(v))return dstr(v);const s=String(v||'').trim();let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);if(m)return `${m[1]}-${pad(+m[2])}-${pad(+m[3])}`;
+  m=s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})/);if(m){const y=m[3].length===2?'20'+m[3]:m[3];return `${y}-${pad(+m[1])}-${pad(+m[2])}`;}
+  const d=new Date(s);return isNaN(d)?'':dstr(d);}
+const money=v=>{if(typeof v==='number')return v;const s=String(v||'').replace(/[₱,\s]/g,'');const neg=/^\(.*\)$/.test(s)||/^-/.test(s);const n=parseFloat(s.replace(/[()\-]/g,''));return isNaN(n)?0:(neg?-n:n);};
+let bank=null;
+function openBankImport(){modal={kind:'bank'};
+  $('#dform').innerHTML=`<h2>Import bank statement</h2><p class="muted" style="margin:-8px 0 12px">Download the statement from online banking as Excel or CSV, then choose it here. Nothing is saved until you click Save.</p>
+   <label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">Statement file<input id="bkFile" type="file" accept=".csv,.xlsx,.xls"></label><div id="bkMap"></div><div id="bkRows"></div>
+   <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="bkSave" disabled>Save selected</button></div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();
+  $('#bkFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+    const wb=XLSX.read(await f.arrayBuffer(),{type:'array',cellDates:true}),ws=wb.Sheets[wb.SheetNames[0]],rows=XLSX.utils.sheet_to_json(ws,{header:1,raw:true,defval:''});
+    const hi=Math.max(0,rows.findIndex(r=>r.some(c=>/date/i.test(String(c))))),head=rows[hi].map((c,i)=>String(c).trim()||'Column '+(i+1));bank={head,rows:rows.slice(hi+1).filter(r=>r.some(c=>String(c).trim()!==''))};
+    const guess=re=>head.findIndex(h=>re.test(h));const g={date:guess(/date/i),desc:guess(/desc|particular|detail|remark|narration|transaction/i),out:guess(/debit|withdraw|out/i),in:guess(/credit|deposit|\bin\b/i),amt:guess(/^amount$/i)};
+    const sel=(id,lab,v,opt)=>`<label>${lab}<select id="${id}">${opt?'<option value="-1">None</option>':''}${head.map((h,i)=>`<option value="${i}" ${i===v?'selected':''}>${esc(h)}</option>`).join('')}</select></label>`;
+    $('#bkMap').innerHTML=`<div class="fgrid" style="margin-top:12px">${sel('bkD','Date column',g.date)}${sel('bkT','Description column',g.desc)}${sel('bkO','Money out (debit)',g.out,1)}${sel('bkI','Money in (credit)',g.in,1)}${sel('bkA','Or one amount column (+/−)',g.out<0&&g.in<0?g.amt:-1,1)}</div>`;
+    $('#bkMap').oninput=bankPreview;bankPreview();}catch(err){toast(err.message||'Could not read that file');}};
+  $('#bkSave').onclick=bankSave;if(!$('#dlg').open)$('#dlg').showModal();}
+function bankPreview(){if(!bank)return;const c=id=>+$(id).value,D=c('#bkD'),T=c('#bkT'),O=c('#bkO'),I=c('#bkI'),A=c('#bkA');
+  const seen=new Set(S.bank_txns.map(b=>b.id)),openInv=S.invoices.filter(i=>i.status!=='Paid');
+  bank.items=bank.rows.map(r=>{const date=toISO(r[D]),desc=String(r[T]??'').trim();let amt=A>=0?money(r[A]):money(I>=0?r[I]:0)-money(O>=0?r[O]:0);const type=amt>=0?'in':'out';amt=Math.abs(amt);
+    const id=hashStr(date+'|'+desc+'|'+amt.toFixed(2)),inv=type==='in'?openInv.find(i=>Math.abs(invNet(i)-amt)<=5||Math.abs(num(i.total)-amt)<=5):null;
+    const cat=type==='in'?'Other income':/toll|rfid|easytrip|autosweep|gas|fuel|petron|shell|caltex|grab/i.test(desc)?'Transport & tolls':/bir|tax/i.test(desc)?'Tax & compliance':/payout|owner/i.test(desc)?'Owner payout':'Other';
+    return{id,date,desc,type,amt,inv,act:seen.has(id)?'done':inv?'inv:'+inv.id:'cat:'+cat};}).filter(x=>x.date&&x.amt>0);
+  const opts=x=>x.act==='done'?'<option value="done">Already imported</option>':`<option value="skip">Skip</option>${x.inv?`<option value="inv:${esc(x.inv.id)}" selected>Invoice ${esc(x.inv.no)} paid</option>`:''}${(x.type==='in'?CIN:COUT).map(k=>`<option value="cat:${esc(k)}" ${x.act==='cat:'+k?'selected':''}>Cash ${x.type}: ${esc(k)}</option>`).join('')}`;
+  $('#bkRows').innerHTML=`<div class="scroll" style="margin-top:12px;max-height:340px;overflow:auto"><table><thead><tr><th>Date</th><th>Description</th><th class="r">In</th><th class="r">Out</th><th>Action</th></tr></thead><tbody>${bank.items.slice(0,400).map((x,k)=>`<tr><td>${fdate(x.date)}</td><td style="max-width:260px">${esc(x.desc)}</td><td class="r num">${x.type==='in'?peso(x.amt):''}</td><td class="r num">${x.type==='out'?peso(x.amt):''}</td><td><select data-bk="${k}" ${x.act==='done'?'disabled':''} aria-label="Action">${opts(x)}</select></td></tr>`).join('')}</tbody></table></div><p class="muted" style="font-size:13px">${bank.items.length} rows · ${bank.items.filter(x=>x.inv&&x.act!=='done').length} matched to invoices · ${bank.items.filter(x=>x.act==='done').length} already imported</p>`;
+  $('#bkSave').disabled=!bank.items.some(x=>x.act!=='done');}
+async function bankSave(){const items=bank.items.slice(0,400).map((x,k)=>({...x,act:$(`[data-bk="${k}"]`)?.value||x.act})).filter(x=>x.act!=='done'&&x.act!=='skip');if(!items.length)return toast('Nothing selected');
+  $('#bkSave').disabled=true;let n=0;
+  for(const x of items){toast(`Saving ${++n} of ${items.length}…`);const row={date:x.date,desc:x.desc,type:x.type,amount:x.amt,action:x.act};
+    if(x.act.startsWith('inv:')){const i=S.invoices.find(v=>v.id===x.act.slice(4));if(i){await save('invoices',i.id,{...i,status:'Paid',paidDate:x.date,paidAmount:x.amt});for(const tid of i.tripIds||[])await saveTrip(tid,{clientPaidDate:x.date});}
+      await save('ledger','l'+x.id,{date:x.date,type:'in',category:'Client payment',desc:x.desc+(i?' · '+i.no:''),amount:x.amt});}
+    else await save('ledger','l'+x.id,{date:x.date,type:x.type,category:x.act.slice(4),desc:x.desc,amount:x.amt});
+    await save('bank_txns',x.id,row);}
+  $('#dlg').close();toast(`${n} bank rows saved`);bank=null;}
+$('#bankImp').onclick=openBankImport;
+
+// ---------- drivers list (Partners screen) ----------
+function renderDrivers(){const m=S.month,ds=[...S.drivers].sort((a,b)=>(b.active!==false)-(a.active!==false)||String(a.name).localeCompare(b.name));
+  $('#drvTable').innerHTML=ds.length?`<table class="stack"><thead><tr><th>Driver</th><th>Login email</th><th>Mobile</th><th>Partner</th><th>Usual plate</th><th class="r">Trips in ${mshort(m)}</th><th>Status</th></tr></thead><tbody>${ds.map(d=>`<tr><td><button type="button" class="link" data-edit="driver" data-id="${esc(d.id)}">${esc(d.name)}</button></td><td>${esc(d.email)}</td><td>${esc(d.phone)}</td><td>${esc(d.partner)}</td><td>${esc(d.plate)}</td><td class="r num">${S.trips.filter(t=>t.driverEmail===d.email&&ym(t.date)===m).length}</td><td><span class="pill ${d.active!==false?'ok':''}">${d.active!==false?'Active':'Inactive'}</span></td></tr>`).join('')}</tbody></table>`:'<div class="empty">No drivers yet. Add one, then create their login in Supabase (see the setup steps).</div>';}
+$('#addDriver').onclick=()=>openForm('driver');
+
+// ---------- change password ----------
+function openPw(){modal={kind:'pw'};$('#dform').innerHTML=`<h2>Change password</h2><div class="fgrid"><label class="w">New password<input id="pw1" type="password" autocomplete="new-password" minlength="8"></label><label class="w">Type it again<input id="pw2" type="password" autocomplete="new-password" minlength="8"></label></div><div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="pwSave">Save password</button></div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();
+  $('#pwSave').onclick=async()=>{const a=$('#pw1').value,b=$('#pw2').value;if(a.length<8)return toast('Use at least 8 characters');if(a!==b)return toast('The two passwords are different');
+    const {error}=await sb.auth.updateUser({password:a});if(error)return toast(error.message);$('#dlg').close();toast('Password changed');};
+  if(!$('#dlg').open)$('#dlg').showModal();}
+$('#chgPw').onclick=openPw;
+
+// ---------- driver app ----------
+let dTab='mine';
+$$('[data-dt]').forEach(b=>b.onclick=()=>{dTab=b.dataset.dt;$$('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDriver();});
+function renderDriver(){const me=user.email.toLowerCase(),mine=S.trips.filter(t=>String(t.driverEmail||'').toLowerCase()===me);
+  const list=dTab==='mine'?mine.filter(t=>isOpen(t)||(isDone(t)&&t.date===today())).sort(byTime):mine.filter(t=>!isOpen(t)&&t.date>=addD(today(),-60)).sort((a,b)=>byTime(b,a));
+  $('#dMain').innerHTML=list.length?list.map(t=>{const rs=tripRc(t.id),s=t.status||'Scheduled',pod=rs.some(r=>r.kind==='POD');
+    const btns=s==='Scheduled'||s==='Dispatched'?`<button type="button" class="btn y" data-dstep="Picked up" data-id="${esc(t.id)}">Picked up</button>`:s==='In transit'?`<button type="button" class="btn y" data-dstep="Delivered" data-id="${esc(t.id)}">Delivered</button>`:'';
+    return `<div class="dcard"><div class="when"><b>${t.date===today()?'Today':esc(lday(t.date))} · ${t.time?esc(ftime(t.time)):'no time set'}</b>${tPill(t)}</div>
+     <div class="route">${esc(t.route)}</div><div class="meta">${esc(t.client)}${t.account?' · '+esc(t.account):''} · ${esc(t.plate)} ${esc(t.unitType||'')}${t.cargo==='Frozen'?' · Frozen':''}</div>
+     ${t.driverNote?`<div class="note" style="margin:0">${esc(t.driverNote)}</div>`:''}${t.issue?`<div class="need">Issue: ${esc(t.issue)}</div>`:''}
+     ${isOpen(t)?`<div class="dbtns">${btns}<button type="button" class="btn" data-dissue="${esc(t.id)}">Report issue</button></div>`:''}
+     <div class="rlist">${rs.map(rcRow).join('')}${isDone(t)&&!pod?'<div class="need">POD missing: upload the signed delivery receipt</div>':''}</div>
+     <button type="button" class="btn ${isDone(t)&&!pod?'y':''}" data-daddrc="${esc(t.id)}" style="justify-content:center">+ Upload receipt or POD</button></div>`}).join(''):`<div class="empty">${dTab==='mine'?'No trips assigned to you right now.':'No trips in the last 60 days.'}</div>`;}
+async function driverStep(id,step,note){const t=S.trips.find(x=>x.id===id);toast('Getting your location…');const loc=await getLoc();
+  const {error}=await sb.rpc('driver_step',{p_trip:id,p_step:step,p_lat:loc?.lat??null,p_lng:loc?.lng??null,p_acc:loc?.acc??null,p_note:note||null});
+  if(error)return toast('Could not save: '+error.message);
+  const st=step==='Picked up'?'In transit':step==='Delivered'?'Done':t.status;S.raw.trips[id]={...S.raw.trips[id],status:st,lastStep:step,lastLat:loc?.lat,lastLng:loc?.lng,...(step==='Issue'?{issue:note||''}:{})};merge();
+  toast(step+(loc?' · location saved':' · location not available'));render();if(step==='Delivered'&&!hasPod({id}))setTimeout(()=>openDriverUpload(id,'POD'),400);}
+function openDriverUpload(id,kind){const t=S.trips.find(x=>x.id===id);if(!t)return;modal={kind:'dup'};
+  $('#dform').innerHTML=`<h2>Upload receipt</h2><p class="muted" style="margin:-8px 0 12px">${esc(t.route)}</p><div class="fgrid"><label>Item<select id="duKind">${RK.map(k=>`<option ${k===(kind||'POD')?'selected':''}>${k}</option>`).join('')}</select></label><label id="duAmtL">Amount (₱)<input id="duAmt" type="number" step="any" inputmode="decimal"></label><label class="w">Photo<input id="duFile" type="file" accept="image/*" capture="environment"></label><label class="w">Note (optional)<input id="duNote"></label></div>
+   <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="duSave">Upload</button></div>`;
+  const tog=()=>$('#duAmtL').hidden=$('#duKind').value==='POD';tog();$('#dform').oninput=tog;$('#fcancel').onclick=()=>$('#dlg').close();
+  $('#duSave').onclick=async()=>{const f=$('#duFile').files[0];if(!f)return toast('Take or choose a photo first');const k=$('#duKind').value;if(k!=='POD'&&!num($('#duAmt').value))return toast('Type the amount on the receipt');
+    $('#duSave').disabled=true;toast('Uploading…');try{const loc=await uploadReceipt(t,k,$('#duAmt').value,f,$('#duNote').value.trim());$('#dlg').close();toast(k+' uploaded'+(loc?'':' · location not available'));render();}catch(err){toast('Upload failed: '+(err.message||err));$('#duSave').disabled=false;}};
+  if(!$('#dlg').open)$('#dlg').showModal();}
+document.addEventListener('click',async e=>{const s=e.target.closest('[data-dstep]'),i=e.target.closest('[data-dissue]'),u=e.target.closest('[data-daddrc]');
+  if(s){s.disabled=true;await driverStep(s.dataset.id,s.dataset.dstep);s.disabled=false;}
+  if(u)openDriverUpload(u.dataset.daddrc);
+  if(i){const id=i.dataset.dissue;modal={kind:'diss'};$('#dform').innerHTML=`<h2>Report an issue</h2><label style="display:grid;gap:4px;font-size:12.5px;color:var(--mut)">What happened?<textarea id="diNote" rows="3" placeholder="e.g. flat tire on SLEX, 1 hour delay"></textarea></label><div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="diSave">Send to dispatch</button></div>`;
+    $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();$('#diSave').onclick=async()=>{const n=$('#diNote').value.trim();if(!n)return toast('Describe the issue');$('#dlg').close();await driverStep(id,'Issue',n);};$('#dlg').showModal();}});
+$('#dAcct').onclick=()=>{modal={kind:'acct'};$('#dform').innerHTML=`<h2>Account</h2><p>${esc(user.email)}</p><div class="dacts"><button type="button" class="btn" id="daPw">Change password</button><span class="sp"></span><button type="button" class="btn" id="fcancel">Close</button><button type="button" class="btn y" id="daOut">Sign out</button></div>`;
+  $('#dform').oninput=null;$('#fcancel').onclick=()=>$('#dlg').close();$('#daPw').onclick=()=>{$('#dlg').close();setTimeout(openPw,50);};$('#daOut').onclick=async()=>{await sb.auth.signOut();location.replace(location.pathname);};$('#dlg').showModal();};
+
 // ---------- database & login (Supabase) ----------
-const CFG=window.VEXP_CONFIG||{},initHash=location.hash,COLS=['trips','clients','partners','ledger','meetings'];
-let sb=null,user=null,role='viewer';
-async function save(col,id,data,partial){if(!sb||!user){toast('Sign in to save');return false;}if(role!=='editor'){toast('You have view-only access');return false;}
-  let body=data;if(partial){const cur=S[col].find(x=>x.id===id)||{};body={...cur,...data};}body={...body};delete body.id;
-  const {error}=await sb.from(col).upsert({id,data:body,updated_by:user.email,updated_at:new Date().toISOString()});
+const CFG=window.VEXP_CONFIG||{},initHash=location.hash;
+const TABLES={editor:['trips','trip_money','clients','partners','ledger','meetings','drivers','receipts','trip_events','invoices','bank_txns'],dispatcher:['trips','clients','partners','meetings','drivers','receipts','trip_events'],driver:['trips','receipts','trip_events']};TABLES.viewer=TABLES.editor;
+let sb=null,user=null,role='viewer',COLS=[];
+function merge(){S.trips=Object.entries(S.raw.trips).map(([id,d])=>({...(S.raw.trip_money[id]||{}),...d,id}));}
+const stamp=()=>({updated_by:user.email,updated_at:new Date().toISOString()});
+async function save(col,id,data){if(!sb||!user){toast('Sign in to save');return false;}if(!canWrite(col)){toast('Your account cannot change this');return false;}
+  const body={...data};delete body.id;
+  const {error}=await sb.from(col).upsert({id,data:body,...stamp()});
   if(error){toast('Could not save: '+error.message);return false;}
   S[col]=[...S[col].filter(x=>x.id!==id),{...body,id}];render();return true;}
-async function remove(col,id){const {error}=await sb.from(col).delete().eq('id',id);if(error)return toast('Could not delete: '+error.message);S[col]=S[col].filter(x=>x.id!==id);$('#dlg').close();render();toast('Deleted');}
+async function saveTrip(id,patch,isNew){if(!sb||!user){toast('Sign in to save');return false;}
+  const keys=Object.keys(patch).filter(k=>k!=='id'),mk=keys.filter(k=>MONEY.includes(k)),ok=keys.filter(k=>!MONEY.includes(k));
+  if(ok.length||isNew){if(!canWrite('trips')){toast('Your account cannot change trips');return false;}
+    const body={...(S.raw.trips[id]||{})};ok.forEach(k=>body[k]=patch[k]);
+    const {error}=await sb.from('trips').upsert({id,data:body,...stamp()});if(error){toast('Could not save: '+error.message);return false;}S.raw.trips[id]=body;}
+  if(mk.length&&isEd()){const body={...(S.raw.trip_money[id]||{})};mk.forEach(k=>body[k]=patch[k]);
+    const {error}=await sb.from('trip_money').upsert({id,data:body,...stamp()});if(error){toast('Could not save rates: '+error.message);return false;}S.raw.trip_money[id]=body;}
+  merge();render();return true;}
+async function remove(col,id){const {error}=await sb.from(col).delete().eq('id',id);if(error)return toast('Could not delete: '+error.message);
+  if(col==='trips'){delete S.raw.trips[id];if(isEd()){await sb.from('trip_money').delete().eq('id',id);delete S.raw.trip_money[id];}merge();}else S[col]=S[col].filter(x=>x.id!==id);
+  $('#dlg').close();render();toast('Deleted');}
 async function loadAll(c){let out=[],from=0;for(;;){const {data,error}=await sb.from(c).select('id,data').range(from,from+999);if(error)throw error;out=out.concat(data);if(data.length<1000)break;from+=1000;}return out;}
-async function startData(){$('#status').textContent='Loading VEXP data…';
-  try{const res=await Promise.all(COLS.map(loadAll));res.forEach((rows,i)=>S[COLS[i]]=rows.map(r=>({...r.data,id:r.id})));$('#status').textContent='';render();}
-  catch(e){$('#status').textContent='Could not load data: '+(e.message||e);}
+async function startData(){const st=role==='driver'?$('#dStatus'):$('#status');st.hidden=false;st.textContent='Loading VEXP data…';const bad=[];
+  const res=await Promise.all(COLS.map(c=>loadAll(c).catch(e=>{bad.push(c);return [];})));
+  res.forEach((rows,i)=>{const c=COLS[i];if(c==='trips'||c==='trip_money')S.raw[c]=Object.fromEntries(rows.map(r=>[r.id,r.data]));else S[c]=rows.map(r=>({...r.data,id:r.id}));});
+  merge();st.textContent=bad.length?`Some data could not load (${bad.join(', ')}). If you just updated the website, run the database update in Supabase.`:'';st.hidden=!bad.length;render();
   sb.channel('vexp-live').on('postgres_changes',{event:'*',schema:'public'},p=>{const c=p.table;if(!COLS.includes(c))return;const id=p.new?.id||p.old?.id;
-    const arr=S[c].filter(x=>x.id!==id);if(p.eventType!=='DELETE'&&p.new?.data)arr.push({...p.new.data,id});S[c]=arr;render();}).subscribe();}
+    if(c==='trips'||c==='trip_money'){if(p.eventType==='DELETE')delete S.raw[c][id];else if(p.new?.data)S.raw[c][id]=p.new.data;merge();}
+    else{const arr=S[c].filter(x=>x.id!==id);if(p.eventType!=='DELETE'&&p.new?.data)arr.push({...p.new.data,id});S[c]=arr;}
+    if(!$('#dlg').open)render();}).subscribe();}
 let mode='login';
 function showAuth(m,msg=''){mode=m;$('#auth').hidden=false;$('#aMsg').textContent=msg;
   $('#authTitle').textContent=m==='setpw'?'Set your password':'Sign in';$('#aBtn').textContent=m==='setpw'?'Save password':'Sign in';
@@ -652,9 +921,12 @@ function showAuth(m,msg=''){mode=m;$('#auth').hidden=false;$('#aMsg').textConten
 async function enter(u){user=u;
   const {data,error}=await sb.from('team_members').select('role').ilike('email',u.email).maybeSingle();
   if(error||!data){await sb.auth.signOut();return showAuth('login','This account is not on the VEXP team list. Ask the owner to add you.');}
-  role=data.role==='editor'?'editor':'viewer';document.body.classList.toggle('ro',role!=='editor');
-  $('#who').textContent=u.email;$('#roleLbl').textContent=role==='editor'?'Can edit':'View only';
-  $('#auth').hidden=true;if(!(location.hash.slice(1) in VIEWS))history.replaceState(null,'',location.pathname+'#overview');route();startData();}
+  role=['editor','viewer','dispatcher','driver'].includes(data.role)?data.role:'viewer';COLS=TABLES[role];$('#auth').hidden=true;
+  if(role==='driver'){$('#drv').hidden=false;$('#dWho').textContent=u.email;startData();return;}
+  $('#appShell').hidden=false;document.body.classList.toggle('ro',role==='viewer');document.body.classList.toggle('nofin',!fin());
+  $$('#nav a[data-r=fin]').forEach(a=>a.hidden=!fin());document.body.classList.toggle('ed',isEd());
+  $('#who').textContent=u.email;$('#roleLbl').textContent={editor:'Can edit',viewer:'View only',dispatcher:'Dispatcher'}[role];
+  if(!(location.hash.slice(1) in VIEWS))history.replaceState(null,'',location.pathname+(fin()?'#overview':'#dispatch'));route();startData();}
 $('#authForm').addEventListener('submit',async e=>{e.preventDefault();$('#aBtn').disabled=true;$('#aMsg').textContent='';
   try{if(mode==='setpw'){const {data,error}=await sb.auth.updateUser({password:$('#aPass').value});if(error)throw error;await enter(data.user);}
     else{const {data,error}=await sb.auth.signInWithPassword({email:$('#aEmail').value.trim(),password:$('#aPass').value});if(error)throw error;await enter(data.user);}}
