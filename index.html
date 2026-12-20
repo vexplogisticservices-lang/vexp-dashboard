@@ -317,12 +317,16 @@ dialog h2{font-size:24px;margin-bottom:16px}
 .rlist{display:grid;gap:6px}
 .rrow{display:flex;justify-content:space-between;gap:8px;align-items:center;background:var(--soft);border-radius:10px;padding:8px 10px;font-size:14px}
 .need{color:var(--red);font-weight:600;font-size:14px}
+.wnav{display:flex;align-items:center;gap:8px}.wnav b{flex:1;text-align:center;font-size:16px}.wnav .btn{min-width:48px;min-height:44px;justify-content:center}
+.ebig{font-family:Archivo,sans-serif;font-size:38px;line-height:1.1}
+.eline{display:flex;justify-content:space-between;font-size:15px;padding:3px 0}.eline.t{border-top:1px solid var(--line);margin-top:4px;padding-top:8px;font-weight:700}
+.esplit{display:grid;grid-template-columns:1fr 1fr;gap:8px}.esplit div{background:var(--soft);border-radius:10px;padding:10px}.esplit b{display:block;font-size:18px}.esplit span{font-size:13px;color:var(--mut)}
 #print{display:none}
 @media print{body>*:not(#print){display:none!important}#print{display:block;color:#111;background:#fff;font:12px/1.45 Inter,Arial,sans-serif;padding:0}#print table{width:100%;border-collapse:collapse}#print th,#print td{border-bottom:1px solid #ccc;padding:5px 6px;text-align:left}#print .r{text-align:right}}
 </style>
 <div id="drv" hidden>
   <div class="dtop"><img src="logo-light.png" alt="VEXP"><span class="sp"></span><small id="dWho"></small><button type="button" class="btn sm" id="dAcct" style="background:#1d1f23;color:#fff;border-color:#2a2c31">Account</button></div>
-  <div class="dtabs"><button type="button" data-dt="mine" aria-pressed="true">My trips</button><button type="button" data-dt="hist" aria-pressed="false">History</button></div>
+  <div class="dtabs"><button type="button" data-dt="mine" aria-pressed="true">My trips</button><button type="button" data-dt="pay" aria-pressed="false">Earnings</button><button type="button" data-dt="hist" aria-pressed="false">History</button></div>
   <div class="note" id="dStatus" style="max-width:690px;margin:12px auto 0" hidden></div>
   <main id="dMain"></main>
 </div>
@@ -655,7 +659,7 @@ const F={
     blank:()=>({stage:'Lead',segment:SEGS[0],createdAt:today(),termsDays:15})},
   partner:{col:'partners',title:'Partner',fields:[['name','Owner name','text'],['plates','Plate no(s), comma-separated','text'],['unitType','Unit type','select',UNITS],['phone','Phone','text'],['joined','Joined','date'],['active','Status','bool'],['bondReturned','Bond returned (₱)','number'],['notes','Notes','textarea']],
     blank:()=>({unitType:'L300',joined:today(),active:true,bondReturned:0})},
-  driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Unit / partner (the owner they drive for, or themselves)','partner'],['plate','Usual plate no.','text'],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true})},
+  driver:{col:'drivers',title:'Driver',fields:[['name','Full name','text'],['email','Login email','email'],['phone','Mobile number','text'],['partner','Unit / partner (the owner they drive for, or themselves)','partner'],['plate','Usual plate no.','text'],['seesPay','Can see weekly earnings in the app','select',['Yes','No']],['active','Status','bool'],['notes','Notes','textarea']],blank:()=>({active:true,seesPay:'Yes'})},
   entry:{col:'ledger',title:'Cash entry',fields:[['date','Date','date'],['type','In or out','select',['out','in']],['category','Category','select',[...new Set([...COUT,...CIN])]],['amount','Amount (₱)','number'],['desc','Description','text','w']],
     blank:()=>({date:today(),type:'out',category:'Transport & tolls'})}};
 let modal=null;
@@ -853,7 +857,7 @@ $('#chgPw').onclick=openPw;
 // ---------- driver app ----------
 let dTab='mine';
 $$('[data-dt]').forEach(b=>b.onclick=()=>{dTab=b.dataset.dt;$$('[data-dt]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderDriver();});
-function renderDriver(){const me=user.email.toLowerCase(),mine=S.trips.filter(t=>String(t.driverEmail||'').toLowerCase()===me);
+function renderDriver(){if(dTab==='pay')return renderEarn();const me=user.email.toLowerCase(),mine=S.trips.filter(t=>String(t.driverEmail||'').toLowerCase()===me);
   const list=dTab==='mine'?mine.filter(t=>isOpen(t)||(isDone(t)&&t.date===today())).sort(byTime):mine.filter(t=>!isOpen(t)&&t.date>=addD(today(),-60)).sort((a,b)=>byTime(b,a));
   $('#dMain').innerHTML=list.length?list.map(t=>{const rs=tripRc(t.id),s=t.status||'Scheduled',pod=rs.some(r=>r.kind==='POD');
     const btns=s==='Scheduled'||s==='Dispatched'?`<button type="button" class="btn y" data-dstep="Picked up" data-id="${esc(t.id)}">Picked up</button>`:s==='In transit'?`<button type="button" class="btn y" data-dstep="Delivered" data-id="${esc(t.id)}">Delivered</button>`:'';
@@ -863,11 +867,31 @@ function renderDriver(){const me=user.email.toLowerCase(),mine=S.trips.filter(t=
      ${isOpen(t)?`<div class="dbtns">${btns}<button type="button" class="btn" data-dissue="${esc(t.id)}">Report issue</button></div>`:''}
      <div class="rlist">${rs.map(rcRow).join('')}${isDone(t)&&!pod?'<div class="need">POD missing: upload the signed delivery receipt</div>':''}</div>
      <button type="button" class="btn ${isDone(t)&&!pod?'y':''}" data-daddrc="${esc(t.id)}" style="justify-content:center">+ Upload receipt or POD</button></div>`}).join(''):`<div class="empty">${dTab==='mine'?'No trips assigned to you right now.':'No trips in the last 60 days.'}</div>`;}
+// ---------- driver earnings (by week, Monday to Sunday) ----------
+let wkStart=null,earnCache={};
+const isoLocal=x=>`${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}-${String(x.getDate()).padStart(2,'0')}`;
+const weekOf=d=>{const x=new Date(d+'T00:00:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return isoLocal(x)};
+async function renderEarn(){if(!wkStart)wkStart=weekOf(today());const from=wkStart,to=addD(from,6),key=from;
+  const head=`<div class="dcard"><div class="wnav"><button type="button" class="btn" data-wk="-7" aria-label="Previous week">‹</button><b>${esc(fdate(from))} – ${esc(fdate(to))}</b><button type="button" class="btn" data-wk="7" aria-label="Next week" ${addD(from,7)>today()?'disabled':''}>›</button></div>${from!==weekOf(today())?'<button type="button" class="btn sm" data-wk="0" style="justify-self:center">Back to this week</button>':''}</div>`;
+  if(!earnCache[key]){$('#dMain').innerHTML=head+'<div class="empty">Loading your earnings…</div>';
+    const {data,error}=await sb.rpc('driver_earnings',{p_from:from,p_to:to});
+    if(dTab!=='pay'||wkStart!==from)return;
+    if(error){$('#dMain').innerHTML=head+`<div class="empty">${/not turned on/i.test(error.message)?'Earnings are not turned on for your account. Ask VEXP operations.':'Could not load earnings: '+esc(error.message)}</div>`;return;}
+    earnCache[key]=data||[];}
+  const rows=earnCache[key],n=r=>num(r.owner_rate)+num(r.reimb)-num(r.fee)-num(r.bond)-num(r.damage);
+  const sum=f=>rows.reduce((s,r)=>s+num(r[f]),0),tot=rows.reduce((s,r)=>s+n(r),0),paid=rows.filter(r=>r.owner_paid).reduce((s,r)=>s+n(r),0);
+  const line=(l,v,neg)=>v?`<div class="eline"><span>${l}</span><span class="num">${neg?'− ':''}${peso(v)}</span></div>`:'';
+  $('#dMain').innerHTML=head+(rows.length?`<div class="dcard"><div class="muted">You earned this week</div><div class="ebig num">${peso(tot)}</div><div class="muted">${rows.length} delivered trip${rows.length>1?'s':''}</div>
+    <div>${line('Trip rates',sum('owner_rate'))}${line('Reimbursements',sum('reimb'))}${line('VEXP fee',sum('fee'),1)}${line('Bond held',sum('bond'),1)}${line('Damage deduction',sum('damage'),1)}<div class="eline t"><span>Your earnings</span><span class="num">${peso(tot)}</span></div></div>
+    <div class="esplit"><div><b class="num">${peso(paid)}</b><span>Already paid to you</span></div><div><b class="num">${peso(tot-paid)}</b><span>Still to be paid</span></div></div></div>
+    <div class="dcard"><b>Trips this week</b><div class="rlist">${rows.map(r=>`<div class="rrow"><span><b>${esc(lday(r.trip_date))}</b> · ${esc(r.route||'')}<br><span class="muted">${esc(r.plate||'')}${r.client?' · '+esc(r.client):''}</span></span><span style="text-align:right"><b class="num">${peso(n(r))}</b><br><span class="pill ${r.owner_paid?'ok':'due'}">${r.owner_paid?'Paid':'To be paid'}</span></span></div>`).join('')}</div></div>
+    <p class="muted" style="text-align:center;font-size:13px">Only delivered trips are counted. Reimbursements show once VEXP approves them.</p>`:'<div class="empty">No delivered trips this week.</div>');
+  $$('[data-wk]').forEach(b=>b.onclick=()=>{const d=+b.dataset.wk;wkStart=d?addD(wkStart,d):weekOf(today());renderEarn();});}
 async function driverStep(id,step,note){const t=S.trips.find(x=>x.id===id);toast('Getting your location…');const loc=await getLoc();
   const {error}=await sb.rpc('driver_step',{p_trip:id,p_step:step,p_lat:loc?.lat??null,p_lng:loc?.lng??null,p_acc:loc?.acc??null,p_note:note||null});
   if(error)return toast('Could not save: '+error.message);
   const st=step==='Picked up'?'In transit':step==='Delivered'?'Done':t.status;S.raw.trips[id]={...S.raw.trips[id],status:st,lastStep:step,lastLat:loc?.lat,lastLng:loc?.lng,...(step==='Issue'?{issue:note||''}:{})};merge();
-  toast(step+(loc?' · location saved':' · location not available'));render();if(step==='Delivered'&&!hasPod({id}))setTimeout(()=>openDriverUpload(id,'POD'),400);}
+  earnCache={};toast(step+(loc?' · location saved':' · location not available'));render();if(step==='Delivered'&&!hasPod({id}))setTimeout(()=>openDriverUpload(id,'POD'),400);}
 function openDriverUpload(id,kind){const t=S.trips.find(x=>x.id===id);if(!t)return;modal={kind:'dup'};
   $('#dform').innerHTML=`<h2>Upload receipt</h2><p class="muted" style="margin:-8px 0 12px">${esc(t.route)}</p><div class="fgrid"><label>Item<select id="duKind">${RK.map(k=>`<option ${k===(kind||'POD')?'selected':''}>${k}</option>`).join('')}</select></label><label id="duAmtL">Amount (₱)<input id="duAmt" type="number" step="any" inputmode="decimal"></label><label class="w">Photo<input id="duFile" type="file" accept="image/*" capture="environment"></label><label class="w">Note (optional)<input id="duNote"></label></div>
    <div class="dacts"><span class="sp"></span><button type="button" class="btn" id="fcancel">Cancel</button><button type="button" class="btn y" id="duSave">Upload</button></div>`;
